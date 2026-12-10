@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
 import ChatBot from "@/components/ChatBot";
+import SmoothScroll from "@/components/motion/SmoothScroll";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans">
         <LangProvider>
+          <SmoothScroll />
           <Preloader />
           <div id="rb-site">
             <Header />

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { animate, motion, useInView, useScroll, useTransform } from "motion/react";
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Quote } from "lucide-react";
 import { useLang } from "@/lib/i18n";
@@ -10,9 +10,11 @@ import { HOME, CTA_LABEL } from "@/lib/content";
 import { PROJECTS, FEATURED } from "@/lib/projects";
 import { SERVICES } from "@/lib/services";
 import { Pill, Reveal, SectionHeading, Eyebrow } from "../ui";
-import ProjectCard from "../ProjectCard";
 import ServiceIcon from "../ServiceIcon";
 import CtaBlock from "../CtaBlock";
+import { VelocityMarquee } from "../motion";
+import StackedProjects from "../StackedProjects";
+import ProjectsCarousel from "../ProjectsCarousel";
 
 const HeroScene = dynamic(() => import("../HeroScene"), { ssr: false });
 
@@ -22,6 +24,7 @@ export default function HomeView() {
       <Hero />
       <Trust />
       <Featured />
+      <ProjectsCarousel />
       <ServicesPreview />
       <Manifesto />
       <Stats />
@@ -35,13 +38,23 @@ function Hero() {
   const { t } = useLang();
   const title = t(HOME.title);
   const words = title.split(" ");
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const contentScale = useTransform(scrollYProgress, [0, 1], [1, 0.86]);
+  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const blobScale = useTransform(scrollYProgress, [0, 1], [1, 1.45]);
+  const blobY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
   return (
-    <section className="relative flex min-h-[100svh] items-end overflow-hidden pb-14 pt-28 md:items-center md:pb-16 md:pt-24">
+    <section ref={ref} className="relative flex min-h-[100svh] items-end overflow-hidden pb-14 pt-28 md:items-center md:pb-16 md:pt-24">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_75%_45%,rgba(0,150,255,0.10),transparent_70%)]" />
+      <motion.div style={reduce ? undefined : { scale: blobScale, y: blobY }} className="absolute inset-0">
       <div className="absolute left-1/2 top-[60px] h-[min(26svh,66vw)] w-[100vw] -translate-x-1/2 md:left-auto md:translate-x-0 md:right-[-6%] md:top-1/2 md:h-[min(52vw,720px)] md:w-[min(52vw,720px)] md:-translate-y-1/2">
         <HeroScene />
       </div>
-      <div className="container-rb relative">
+      </motion.div>
+      <motion.div style={reduce ? undefined : { scale: contentScale, y: contentY, opacity: contentOpacity }} className="container-rb relative origin-left">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
           <Eyebrow>{t(HOME.eyebrow)}</Eyebrow>
         </motion.div>
@@ -86,15 +99,13 @@ function Hero() {
             {t(CTA_LABEL)}
           </Pill>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }
 
 function Trust() {
   const { t } = useLang();
-  const names = PROJECTS.map((p) => p);
-  const row = [...names, ...names];
   return (
     <section className="border-y border-black/[0.05] bg-white py-10 md:py-14" aria-labelledby="trust-title">
       <div className="container-rb">
@@ -102,24 +113,23 @@ function Trust() {
           {t(HOME.trust)}
         </h2>
       </div>
-      <div className="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-        <div className="animate-marquee flex w-max items-center gap-14 pr-14 md:gap-20 md:pr-20">
-          {row.map((p, i) => (
-            <span key={i} aria-hidden={i >= names.length} className="whitespace-nowrap text-[26px] font-bold tracking-[-0.03em] text-[#b7bcc4] transition-colors hover:text-ink md:text-[30px]">
-              {p.name}
-            </span>
-          ))}
-        </div>
-      </div>
+      <VelocityMarquee className="[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+        {PROJECTS.map((p) => (
+          <span key={p.slug} className="flex items-center whitespace-nowrap pr-12 text-[26px] font-bold tracking-[-0.03em] text-[#b7bcc4] md:pr-20 md:text-[34px]">
+            {p.name}
+            <span className="ml-12 size-2 rounded-full bg-azure/40 md:ml-20" />
+          </span>
+        ))}
+      </VelocityMarquee>
     </section>
   );
 }
 
 function Featured() {
   const { t } = useLang();
-  const list = FEATURED.map((s) => PROJECTS.find((p) => p.slug === s)!);
+  const list = FEATURED.map((slug) => PROJECTS.find((p) => p.slug === slug)!);
   return (
-    <section className="container-rb py-24 md:py-36">
+    <section className="container-rb pt-24 md:pt-36">
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <SectionHeading title={t(HOME.featured)} sub={t(HOME.featuredSub)} className="!mb-0" />
         <Reveal>
@@ -128,16 +138,7 @@ function Featured() {
           </Pill>
         </Reveal>
       </div>
-      <div className="mt-12 grid gap-x-6 gap-y-12 md:mt-16 md:grid-cols-2">
-        <Reveal className="md:col-span-2">
-          <ProjectCard p={list[0]} variant="large" showResult />
-        </Reveal>
-        {list.slice(1).map((p, i) => (
-          <Reveal key={p.slug} delay={i * 0.08}>
-            <ProjectCard p={p} showResult />
-          </Reveal>
-        ))}
-      </div>
+      <StackedProjects projects={list} />
     </section>
   );
 }

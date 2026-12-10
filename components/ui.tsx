@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, type HTMLMotionProps } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
+import { RevealText } from "./motion";
 
 type PillProps = {
   href?: string;
@@ -73,23 +74,32 @@ export function Eyebrow({ children, className = "" }: { children: React.ReactNod
 
 export function SectionHeading({ eyebrow, title, sub, className = "", center = false }: { eyebrow?: string; title: string; sub?: string; className?: string; center?: boolean }) {
   return (
-    <Reveal className={`${center ? "mx-auto text-center" : ""} mb-10 max-w-3xl md:mb-14 ${className}`}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <h2 className="text-[clamp(34px,5vw,56px)] font-bold leading-[1.05] tracking-[-0.035em] text-ink">{title}</h2>
-      {sub && <p className={`mt-4 text-[17px] leading-relaxed text-muted md:text-[19px] ${center ? "mx-auto" : ""} max-w-2xl`}>{sub}</p>}
-    </Reveal>
+    <div className={`${center ? "mx-auto text-center" : ""} mb-10 max-w-3xl md:mb-14 ${className}`}>
+      {eyebrow && (
+        <Reveal>
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </Reveal>
+      )}
+      <RevealText text={title} className="text-[clamp(34px,5vw,56px)] font-bold leading-[1.05] tracking-[-0.035em] text-ink" />
+      {sub && (
+        <Reveal delay={0.15}>
+          <p className={`mt-4 text-[17px] leading-relaxed text-muted md:text-[19px] ${center ? "mx-auto" : ""} max-w-2xl`}>{sub}</p>
+        </Reveal>
+      )}
+    </div>
   );
 }
 
 export function PageHero({ eyebrow, title, sub, children }: { eyebrow?: string; title: string; sub: string; children?: React.ReactNode }) {
   return (
     <section className="container-rb pb-12 pt-36 md:pb-20 md:pt-48">
-      <Reveal>
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="max-w-4xl text-[clamp(48px,9vw,112px)] font-extrabold leading-[0.95] tracking-[-0.05em] text-ink">
-          {title}
-          <span className="text-azure">.</span>
-        </h1>
+      {eyebrow && (
+        <Reveal>
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </Reveal>
+      )}
+      <RevealText as="h1" immediate accent text={title} delay={0.1} className="max-w-4xl text-[clamp(48px,9vw,112px)] font-extrabold leading-[0.95] tracking-[-0.05em] text-ink" />
+      <Reveal delay={0.35}>
         <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-muted md:text-[21px]">{sub}</p>
         {children}
       </Reveal>

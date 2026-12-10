@@ -125,3 +125,18 @@ html:not(.rb-seen):not(.rb-ready) #rb-site {
   opacity: 0;
   transform: translateY(18px);
 }
+
+/* Lenis (défilement fluide) */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}

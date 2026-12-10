@@ -5,6 +5,7 @@ import { useLang } from "@/lib/i18n";
 import { AGENCY } from "@/lib/content";
 import { PageHero, Reveal, SectionHeading, Eyebrow, SafeImg } from "../ui";
 import CtaBlock from "../CtaBlock";
+import { ScrollScale } from "../motion";
 
 const valueIcons = [Flame, Eye, Gem, Sparkles];
 const whyIcons = [Users, Target, ListChecks, InfinityIcon];
@@ -54,7 +55,7 @@ export default function AgencyView() {
         <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
           {AGENCY.team.map((m, i) => (
             <Reveal key={m.name} delay={i * 0.06}>
-              <div className="relative aspect-square overflow-hidden rounded-[28px] bg-mist">
+              <ScrollScale className="aspect-square bg-mist" from={0.88} radius={[56, 28]} innerZoom={1.15}>
                 <SafeImg
                   src={m.photo}
                   alt={m.name}
@@ -68,7 +69,7 @@ export default function AgencyView() {
                     </span>
                   }
                 />
-              </div>
+              </ScrollScale>
               <h3 className="mt-5 text-[21px] font-bold tracking-[-0.02em]">{m.name}</h3>
               <p className="text-[15px] font-semibold text-azure">{t(m.role)}</p>
               <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(m.bio)}</p>

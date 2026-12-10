@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { CATEGORIES, type Project } from "@/lib/projects";
 import { ProjectCover } from "./ProjectVisuals";
+import { Parallax } from "./motion";
 
 export const categoryLabel = (p: Project) => CATEGORIES.find((c) => c.id === p.category)!.label;
 
@@ -17,7 +18,9 @@ export default function ProjectCard({ p, variant = "grid", showResult = false, e
           variant === "large" ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[4/3]"
         }`}
       >
-        <ProjectCover p={p} eager={eager} />
+        <Parallax amount={5}>
+          <ProjectCover p={p} eager={eager} />
+        </Parallax>
         <span className="absolute right-4 top-4 grid size-11 translate-y-1 place-items-center rounded-full bg-white/85 text-ink opacity-0 backdrop-blur-md transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
           <ArrowUpRight className="size-5" strokeWidth={1.8} />
         </span>

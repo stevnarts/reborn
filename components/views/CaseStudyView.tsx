@@ -10,6 +10,7 @@ import { Reveal, SafeImg, Eyebrow } from "../ui";
 import { BrandPalette, BrandWordmark, ProjectCover } from "../ProjectVisuals";
 import { categoryLabel } from "../ProjectCard";
 import CtaBlock from "../CtaBlock";
+import { Parallax, RevealText, ScrollScale } from "../motion";
 
 export default function CaseStudyView({ slug }: { slug: string }) {
   const { t } = useLang();
@@ -30,7 +31,7 @@ export default function CaseStudyView({ slug }: { slug: string }) {
             <span className="size-1.5 rounded-full" style={{ background: accent }} />
             {t(categoryLabel(p))} · {t(p.sector)}
           </p>
-          <h1 className="text-[clamp(48px,9vw,120px)] font-extrabold leading-[0.95] tracking-[-0.05em]">{p.name}</h1>
+          <RevealText as="h1" immediate text={p.name} className="text-[clamp(48px,9vw,120px)] font-extrabold leading-[0.95] tracking-[-0.05em]" />
           <p className="mt-5 max-w-3xl text-[19px] leading-relaxed text-graphite md:text-[23px]">{t(p.tagline)}</p>
         </motion.div>
         <motion.div
@@ -39,7 +40,9 @@ export default function CaseStudyView({ slug }: { slug: string }) {
           transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.1 }}
           className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[28px] bg-mist shadow-soft md:mt-14 md:aspect-[16/8]"
         >
-          <ProjectCover p={p} eager />
+          <Parallax amount={8}>
+            <ProjectCover p={p} eager />
+          </Parallax>
         </motion.div>
         <dl className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
@@ -75,9 +78,7 @@ export default function CaseStudyView({ slug }: { slug: string }) {
 
       <section className="bg-mist py-20 md:py-28">
         <div className="container-rb">
-          <Reveal>
-            <h2 className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]">{t(COMMON.solution)}</h2>
-          </Reveal>
+          <RevealText text={t(COMMON.solution)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
           <div className="grid gap-4 md:grid-cols-2">
             {p.solution.map((s, i) => (
               <Reveal key={i} delay={i * 0.06} className="flex gap-5 rounded-[24px] bg-white p-7 shadow-soft">
@@ -92,9 +93,7 @@ export default function CaseStudyView({ slug }: { slug: string }) {
       </section>
 
       <section className="container-rb py-20 md:py-28">
-        <Reveal>
-          <h2 className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]">{t(COMMON.results)}</h2>
-        </Reveal>
+        <RevealText text={t(COMMON.results)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
         <div className="grid gap-4 md:grid-cols-3">
           {p.results.map((r, i) => (
             <Reveal key={i} delay={i * 0.08} className="rounded-[24px] bg-mist p-8">
@@ -108,9 +107,7 @@ export default function CaseStudyView({ slug }: { slug: string }) {
       </section>
 
       <section className="container-rb pb-12">
-        <Reveal>
-          <h2 className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]">{t(COMMON.gallery)}</h2>
-        </Reveal>
+        <RevealText text={t(COMMON.gallery)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {p.gallery.map((g, i) => (
             <Reveal key={i} delay={(i % 3) * 0.06} className={g.span === "wide" ? "md:col-span-2" : ""}>
@@ -141,10 +138,10 @@ function GalleryTile({ g, p }: { g: GalleryItem; p: Project }) {
   const { t } = useLang();
   const aspect = g.span === "wide" ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[4/3] md:aspect-auto md:h-full md:min-h-[100%]";
   return (
-    <div className={`relative overflow-hidden rounded-[24px] bg-mist ${aspect}`} style={{ minHeight: g.span === "wide" ? undefined : 260 }}>
+    <ScrollScale className={`bg-mist ${aspect}`} style={{ minHeight: g.span === "wide" ? undefined : 260 }} from={0.9} radius={[40, 24]} innerZoom={1.12}>
       {g.kind === "img" && <SafeImg src={g.src} alt={t(g.alt)} fallback={<BrandWordmark p={p} size="sm" />} />}
       {g.kind === "wordmark" && <BrandWordmark p={p} size={g.span === "wide" ? "lg" : "sm"} />}
       {g.kind === "palette" && <BrandPalette p={p} />}
-    </div>
+    </ScrollScale>
   );
 }

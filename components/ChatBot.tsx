@@ -160,7 +160,7 @@ export default function ChatBot() {
             </div>
 
             {/* Messages */}
-            <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5" aria-live="polite">
+            <div ref={listRef} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-5" aria-live="polite">
               <p className="text-center text-[12px] font-medium text-muted">{fr ? "Aujourd'hui" : "Today"}</p>
               {msgs.map((m) =>
                 m.from === "user" ? (

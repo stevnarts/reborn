@@ -96,6 +96,7 @@ export default function Header() {
         {open && (
           <motion.div
             id="menu-mobile"
+            data-lenis-prevent
             className="fixed inset-0 z-40 bg-white/85 backdrop-blur-2xl lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
