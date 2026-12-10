@@ -77,6 +77,15 @@ html.rb-seen #rb-preloader {
   animation: rb-marquee 40s linear infinite;
 }
 
+@keyframes rb-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes rb-pulse {
   0% {
     box-shadow: 0 0 0 0 rgba(0, 150, 255, 0.45);
@@ -139,4 +148,40 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: clip;
+}
+
+/* Texte qui roule au survol */
+.roll-char {
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+@media (hover: hover) {
+  .group:hover .roll-char,
+  .roll:hover .roll-char {
+    transform: translateY(-100%);
+  }
+}
+.group:focus-visible .roll-char {
+  transform: translateY(-100%);
+}
+/* Écrans tactiles : pas de survol, on affiche le texte simple, qui peut passer à la ligne */
+@media (hover: none) {
+  .roll > [aria-hidden] {
+    display: none;
+  }
+  .roll > .sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    white-space: inherit;
+  }
+}
+
+/* Curseur personnalisé : la bulle remplace la flèche sur les zones marquées */
+html.has-cursor [data-cursor],
+html.has-cursor [data-cursor] * {
+  cursor: none;
 }

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Quote } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { HOME, CTA_LABEL } from "@/lib/content";
 import { PROJECTS, FEATURED } from "@/lib/projects";
@@ -15,6 +15,9 @@ import CtaBlock from "../CtaBlock";
 import { VelocityMarquee } from "../motion";
 import StackedProjects from "../StackedProjects";
 import ProjectsCarousel from "../ProjectsCarousel";
+import BeforeAfter from "../BeforeAfter";
+import ManifestoDark from "../ManifestoDark";
+import TestimonialsSlider from "../TestimonialsSlider";
 
 const HeroScene = dynamic(() => import("../HeroScene"), { ssr: false });
 
@@ -24,11 +27,12 @@ export default function HomeView() {
       <Hero />
       <Trust />
       <Featured />
+      <BeforeAfter />
       <ProjectsCarousel />
       <ServicesPreview />
-      <Manifesto />
+      <ManifestoDark />
       <Stats />
-      <Testimonials />
+      <TestimonialsSlider />
       <CtaBlock title={HOME.finalCta} sub={HOME.finalCtaSub} />
     </>
   );
@@ -182,36 +186,6 @@ function ServicesPreview() {
   );
 }
 
-function Manifesto() {
-  const { t } = useLang();
-  const ref = useRef<HTMLParagraphElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 45%"] });
-  const words = t(HOME.manifesto).split(" ");
-  return (
-    <section className="container-rb py-24 md:py-40">
-      <Reveal>
-        <Eyebrow>{t(HOME.manifestoLabel)}</Eyebrow>
-      </Reveal>
-      <p ref={ref} className="max-w-5xl text-[clamp(28px,4.4vw,56px)] font-bold leading-[1.15] tracking-[-0.035em]">
-        {words.map((w, i) => (
-          <Word key={`${w}-${i}`} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
-            {w}
-          </Word>
-        ))}
-      </p>
-    </section>
-  );
-}
-
-function Word({ children, progress, range }: { children: string; progress: ReturnType<typeof useScroll>["scrollYProgress"]; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.14, 1]);
-  return (
-    <motion.span style={{ opacity }} className="mr-[0.25em] inline-block">
-      {children}
-    </motion.span>
-  );
-}
-
 function Counter({ to, suffix }: { to: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
@@ -243,39 +217,6 @@ function Stats() {
             <p className="mt-3 text-[17px] font-medium text-graphite">{t(s.label)}</p>
           </Reveal>
         ))}
-      </div>
-    </section>
-  );
-}
-
-function Testimonials() {
-  const { t } = useLang();
-  return (
-    <section className="bg-mist py-24 md:py-36">
-      <div className="container-rb">
-        <SectionHeading title={t(HOME.testimonialsTitle)} />
-        <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-          {HOME.testimonials.map((item, i) => (
-            <Reveal key={i} delay={i * 0.08} className="w-[85%] shrink-0 snap-center md:w-auto">
-              <figure className="flex h-full flex-col rounded-[24px] bg-white p-8 shadow-soft">
-                <Quote className="size-8 text-azure" strokeWidth={1.5} />
-                <blockquote className="mt-5 flex-1 text-[17px] leading-relaxed text-ink">« {t(item.quote)} »</blockquote>
-                <figcaption className="mt-8 flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-full bg-ink text-[15px] font-semibold text-white">
-                    {item.name
-                      .split(" ")
-                      .map((n) => n[0])
-                      .join("")}
-                  </span>
-                  <span>
-                    <span className="block text-[15px] font-semibold">{item.name}</span>
-                    <span className="block text-[14px] text-muted">{t(item.role)}</span>
-                  </span>
-                </figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
       </div>
     </section>
   );

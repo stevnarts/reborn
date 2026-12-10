@@ -7,6 +7,8 @@ import { SERVICES } from "@/lib/services";
 import { PageHero, Pill, Reveal, SectionHeading } from "../ui";
 import ServiceIcon from "../ServiceIcon";
 import CtaBlock from "../CtaBlock";
+import ServicesWheel from "../ServicesWheel";
+import Faq from "../Faq";
 
 export default function ServicesView() {
   const { t } = useLang();
@@ -23,7 +25,9 @@ export default function ServicesView() {
         </nav>
       </PageHero>
 
-      <section className="container-rb space-y-6 pb-24 md:space-y-8">
+      <ServicesWheel />
+
+      <section className="container-rb space-y-6 pb-24 pt-10 md:space-y-8 md:pt-16">
         {SERVICES.map((s, i) => (
           <Reveal key={s.id}>
             <article id={s.id} className="scroll-mt-28 overflow-hidden rounded-[28px] bg-mist p-7 md:p-12">
@@ -91,6 +95,13 @@ export default function ServicesView() {
           ))}
         </div>
       </section>
+
+      <Faq
+        title={SERVICES_PAGE.faqTitle}
+        sub={SERVICES_PAGE.faqSub}
+        items={SERVICES_PAGE.faq}
+        cta={{ label: { fr: "Nous écrire", en: "Write to us" }, href: "/demarrer-un-projet/" }}
+      />
 
       <CtaBlock title={HOME.finalCta} sub={HOME.finalCtaSub} />
     </>

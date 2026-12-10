@@ -39,6 +39,7 @@ function StackCard({ p, i, total, progress }: { p: Project; i: number; total: nu
       <motion.div style={reduce ? undefined : { scale }} className="relative h-full max-h-[min(78svh,620px)] w-full origin-top md:max-h-[760px]">
         <Link
           href={`/projets/${p.slug}/`}
+          data-cursor="view"
           className="group relative block h-full overflow-hidden rounded-[28px] bg-ink shadow-[0_30px_80px_-20px_rgba(10,10,10,0.35)]"
           aria-label={`${p.name}, ${t(categoryLabel(p))}`}
         >

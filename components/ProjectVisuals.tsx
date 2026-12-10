@@ -1,8 +1,11 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 import type { Project } from "@/lib/projects";
 import { useLang } from "@/lib/i18n";
 import { SafeImg } from "./ui";
+import { Parallax } from "./motion";
 
 const wordmarkClass: Record<string, string> = {
   lowercase: "lowercase font-bold tracking-[-0.05em]",
@@ -56,5 +59,44 @@ export function ProjectCover({ p, eager = false, className = "" }: { p: Project;
       style={{ objectPosition: p.coverPosition || "50% 50%" }}
       fallback={<BrandWordmark p={p} />}
     />
+  );
+}
+
+/**
+ * Média d'un projet : couverture en parallaxe + second visuel dévoilé au survol
+ * par un cercle qui s'ouvre depuis le point d'entrée de la souris.
+ */
+export function ProjectMedia({ p, eager = false, parallax = 5 }: { p: Project; eager?: boolean; parallax?: number }) {
+  const reduce = useReducedMotion();
+  const [s, setS] = useState({ on: false, x: 50, y: 50 });
+  const pos = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 };
+  };
+  return (
+    <div
+      className="absolute inset-0"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setS({ on: true, ...pos(e) })}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setS({ on: false, ...pos(e) })}
+    >
+      <Parallax amount={parallax}>
+        <ProjectCover p={p} eager={eager} />
+      </Parallax>
+      {!reduce && (
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-[1]"
+          initial={false}
+          animate={{ clipPath: `circle(${s.on ? 150 : 0}% at ${s.x}% ${s.y}%)` }}
+          transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
+        >
+          {p.hoverImage ? (
+            <SafeImg src={p.hoverImage} alt="" fallback={<BrandWordmark p={p} />} />
+          ) : (
+            <BrandWordmark p={p} />
+          )}
+        </motion.div>
+      )}
+    </div>
   );
 }

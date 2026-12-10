@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { Children } from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { RevealText } from "./motion";
+import { RevealText, RollText, useMagnetic } from "./motion";
+
+const MotionLink = motion.create(Link);
+
+const rollify = (children: React.ReactNode) => Children.map(children, (c) => (typeof c === "string" ? <RollText text={c} /> : c));
 
 type PillProps = {
   href?: string;
@@ -25,26 +30,27 @@ const variants = {
 };
 
 export function Pill({ href, children, variant = "dark", size = "md", icon = false, className = "", onClick, type = "button", disabled }: PillProps) {
-  const cls = `group inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition-[background-color,transform,box-shadow] duration-300 ease-[var(--ease-ios)] hover:-translate-y-0.5 active:scale-[0.97] active:translate-y-0 disabled:opacity-60 ${
+  const magnetic = useMagnetic(0.28);
+  const cls = `group inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,box-shadow,scale] duration-300 ease-[var(--ease-ios)] active:scale-[0.97] disabled:opacity-60 ${
     size === "lg" ? "h-14 px-7 text-[16px]" : "h-12 px-6 text-[15px]"
   } ${variants[variant]} ${className}`;
   const content = (
     <>
-      {children}
-      {icon && <ArrowUpRight className="size-[18px] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2} />}
+      {rollify(children)}
+      {icon && <ArrowUpRight className="size-[18px] transition-transform duration-500 ease-[var(--ease-ios)] group-hover:rotate-45" strokeWidth={2} />}
     </>
   );
   if (href) {
     return (
-      <Link href={href} className={cls} onClick={onClick}>
+      <MotionLink href={href} className={cls} onClick={onClick} {...magnetic}>
         {content}
-      </Link>
+      </MotionLink>
     );
   }
   return (
-    <button type={type} className={cls} onClick={onClick} disabled={disabled}>
+    <motion.button type={type} className={cls} onClick={onClick} disabled={disabled} {...magnetic}>
       {content}
-    </button>
+    </motion.button>
   );
 }
 

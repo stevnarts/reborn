@@ -3,14 +3,14 @@
 import { motion } from "motion/react";
 import { useLang, type Lang } from "@/lib/i18n";
 
-export default function LangToggle({ className = "" }: { className?: string }) {
+export default function LangToggle({ className = "", tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
   const { lang, setLang } = useLang();
   const opts: Lang[] = ["fr", "en"];
   return (
     <div
       role="radiogroup"
       aria-label={lang === "fr" ? "Langue du site" : "Site language"}
-      className={`relative flex h-9 w-[84px] shrink-0 items-center rounded-full bg-[#e9e9ee] p-[3px] ${className}`}
+      className={`relative flex h-9 w-[84px] shrink-0 items-center rounded-full p-[3px] transition-colors duration-500 ${tone === "dark" ? "bg-white/15" : "bg-[#e9e9ee]"} ${className}`}
     >
       {opts.map((o) => (
         <button
@@ -19,7 +19,7 @@ export default function LangToggle({ className = "" }: { className?: string }) {
           aria-checked={lang === o}
           onClick={() => setLang(o)}
           className={`relative z-10 flex h-full flex-1 items-center justify-center rounded-full text-[12.5px] font-semibold uppercase tracking-wide transition-colors duration-300 ${
-            lang === o ? "text-ink" : "text-muted hover:text-ink"
+            lang === o ? "text-ink" : tone === "dark" ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
           }`}
         >
           {lang === o && (

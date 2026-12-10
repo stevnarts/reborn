@@ -133,6 +133,49 @@ export const SERVICES_PAGE = {
       duration: { fr: "1 à 2 semaines", en: "1 to 2 weeks" },
     },
   ],
+  faqTitle: { fr: "Questions fréquentes", en: "Frequently asked questions" },
+  faqSub: {
+    fr: "Les réponses aux questions qu'on nous pose le plus souvent. Il en manque une ? Écris-nous.",
+    en: "Answers to the questions we hear most often. Missing one? Drop us a line.",
+  },
+  // À vérifier avant la mise en ligne : prix, délais et engagements doivent correspondre à la réalité de l'agence.
+  faq: [
+    {
+      q: { fr: "Combien coûte un projet avec Reborn ?", en: "How much does a project with Reborn cost?" },
+      a: {
+        fr: "Ça dépend de ton projet. Pour te donner un ordre d'idée, un naming ou une identité pour une jeune marque démarre autour de 5 000 €, et une refonte complète (stratégie, identité et site) se situe plutôt entre 10 000 et 25 000 €. Décris-nous ton besoin : tu reçois un devis précis sous 48h, sans engagement.",
+        en: "It depends on your project. As a rough guide, naming or an identity for a young brand starts around €5,000, and a full rebrand (strategy, identity and website) is usually between €10,000 and €25,000. Tell us what you need: you'll get a precise quote within 48 hours, no strings attached.",
+      },
+    },
+    {
+      q: { fr: "Combien de temps dure un projet ?", en: "How long does a project take?" },
+      a: {
+        fr: "Compte en moyenne 3 à 5 semaines pour un naming, 6 à 10 semaines pour une identité visuelle complète et 6 à 12 semaines pour un site. Tu es pressé ? Dis-le nous dans le formulaire, on sait accélérer sans bâcler.",
+        en: "On average, count 3 to 5 weeks for naming, 6 to 10 weeks for a complete visual identity and 6 to 12 weeks for a website. In a hurry? Tell us in the form, we know how to speed up without cutting corners.",
+      },
+    },
+    {
+      q: { fr: "Comment se déroule un projet ?", en: "How does a project unfold?" },
+      a: {
+        fr: "En quatre temps : découverte, stratégie, création et lancement. Le planning, le budget et les étapes sont fixés dès le départ, et tu valides chaque étape avant qu'on passe à la suivante.",
+        en: "In four steps: discovery, strategy, creation and launch. Schedule, budget and milestones are set from day one, and you approve each step before we move on to the next.",
+      },
+    },
+    {
+      q: { fr: "Vous travaillez avec des marques hors de France ?", en: "Do you work with brands outside France?" },
+      a: {
+        fr: "Oui. On travaille en français comme en anglais, et les ateliers peuvent se faire en visio. Tes livrables peuvent être préparés dans les deux langues si ta marque vit à l'international.",
+        en: "Yes. We work in French and in English, and workshops can happen over video. Your deliverables can be prepared in both languages if your brand lives internationally.",
+      },
+    },
+    {
+      q: { fr: "Et après la livraison ?", en: "What happens after delivery?" },
+      a: {
+        fr: "Tu récupères tous les fichiers sources et ta charte graphique, prêts à l'emploi. Et on reste à tes côtés pour la suite : nouveaux supports, site, réseaux sociaux ou formation de tes équipes.",
+        en: "You get all the source files and your brand guidelines, ready to use. And we stay by your side for what comes next: new materials, website, social media or training for your teams.",
+      },
+    },
+  ],
 };
 
 export const AGENCY = {

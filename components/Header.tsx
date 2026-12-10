@@ -8,6 +8,7 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { NAV, CTA_LABEL } from "@/lib/content";
 import LangToggle from "./LangToggle";
+import { RollText, useMagnetic } from "./motion";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -17,18 +18,47 @@ export function Logo({ className = "" }: { className?: string }) {
   );
 }
 
+const MotionLink = motion.create(Link);
+
 export default function Header() {
   const { t, lang } = useLang();
+  const magnetic = useMagnetic(0.25);
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [darkZone, setDark] = useState(false);
 
+  // Le header passe en sombre quand il survole une section sombre (manifeste, footer).
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 8);
+      const header = document.querySelector("header");
+      const under = document.elementsFromPoint(window.innerWidth / 2, 36).find((el) => !header?.contains(el));
+      const zone = under?.closest<HTMLElement>("[data-theme='dark']");
+      let d = false;
+      if (zone) {
+        const m = getComputedStyle(zone).backgroundColor.match(/[\d.]+/g);
+        if (m) {
+          const [r, g, b, a = "1"] = m.map(Number) as unknown as [number, number, number, number?];
+          d = Number(a) > 0.5 && (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35;
+        }
+      }
+      setDark(d);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [pathname]);
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -36,6 +66,7 @@ export default function Header() {
     document.body.style.overflow = open ? "hidden" : "";
   }, [open]);
 
+  const dark = darkZone && !open;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.replace(/\/$/, "")));
 
   return (
@@ -44,9 +75,10 @@ export default function Header() {
         {lang === "fr" ? "Aller au contenu" : "Skip to content"}
       </a>
       <header
-        className={`glass fixed inset-x-0 top-0 z-50 border-b transition-[border-color,box-shadow] duration-500 ${
-          scrolled ? "border-black/[0.06] shadow-[0_1px_0_rgba(0,0,0,0.02)]" : "border-transparent"
-        }`}
+        data-dark={dark || undefined}
+        className={`glass fixed inset-x-0 top-0 z-50 border-b transition-[border-color,box-shadow,background-color,color] duration-500 ${
+          dark ? "!bg-[rgba(10,10,10,0.6)] text-white" : "text-ink"
+        } ${dark ? "border-white/10" : scrolled ? "border-black/[0.06] shadow-[0_1px_0_rgba(0,0,0,0.02)]" : "border-transparent"}`}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
         <div className="container-rb flex h-16 items-center justify-between gap-4 md:h-[72px]">
@@ -59,32 +91,39 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative rounded-full px-4 py-2 text-[15px] font-semibold transition-colors duration-300 ${
-                  isActive(item.href) ? "text-ink" : "text-muted hover:text-ink"
+                className={`group relative rounded-full px-4 py-2 text-[15px] font-semibold transition-colors duration-300 ${
+                  isActive(item.href) ? (dark ? "text-white" : "text-ink") : dark ? "text-white/60 hover:text-white" : "text-muted hover:text-ink"
                 }`}
               >
                 {isActive(item.href) && (
-                  <motion.span layoutId="nav-active" className="absolute inset-0 -z-10 rounded-full bg-black/[0.05]" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
+                  <motion.span
+                    layoutId="nav-active"
+                    className={`absolute inset-0 -z-10 rounded-full transition-colors duration-500 ${dark ? "bg-white/[0.12]" : "bg-black/[0.05]"}`}
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  />
                 )}
-                {t(item.label)}
+                <RollText text={t(item.label)} />
               </Link>
             ))}
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <LangToggle className="hidden sm:flex" />
-            <Link
+            <LangToggle className="hidden sm:flex" tone={dark ? "dark" : "light"} />
+            <MotionLink
               href="/demarrer-un-projet/"
-              className="hidden h-10 items-center gap-1.5 rounded-full bg-ink px-5 text-[14.5px] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-azure active:scale-95 md:inline-flex"
+              {...magnetic}
+              className={`group hidden h-10 items-center gap-1.5 rounded-full px-5 text-[14.5px] font-semibold transition-[background-color,color,scale] duration-300 hover:bg-azure hover:text-white active:scale-95 md:inline-flex ${
+                dark ? "bg-white text-ink" : "bg-ink text-white"
+              }`}
             >
-              {t(CTA_LABEL)}
-            </Link>
+              <RollText text={t(CTA_LABEL)} />
+            </MotionLink>
             <button
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="menu-mobile"
               aria-label={open ? (lang === "fr" ? "Fermer le menu" : "Close menu") : lang === "fr" ? "Ouvrir le menu" : "Open menu"}
-              className="grid size-10 place-items-center rounded-full bg-black/[0.05] text-ink transition active:scale-90 lg:hidden"
+              className={`grid size-10 place-items-center rounded-full transition active:scale-90 lg:hidden ${dark ? "bg-white/[0.12] text-white" : "bg-black/[0.05] text-ink"}`}
             >
               {open ? <X className="size-5" strokeWidth={1.8} /> : <Menu className="size-5" strokeWidth={1.8} />}
             </button>

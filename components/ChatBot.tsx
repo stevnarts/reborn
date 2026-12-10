@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ChevronDown, X, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useTransitionNavigate } from "./motion/PageTransition";
 import { QUICK, REPLIES, WELCOME, detectIntent, type BotReply } from "@/lib/bot";
 
 type Msg = { id: number; from: "bot"; reply: BotReply; quick?: boolean } | { id: number; from: "user"; text: string };
@@ -13,7 +13,7 @@ let uid = 0;
 
 export default function ChatBot() {
   const { t, lang } = useLang();
-  const router = useRouter();
+  const navigate = useTransitionNavigate();
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -78,8 +78,8 @@ export default function ChatBot() {
   };
 
   const go = (href: string) => {
-    router.push(href);
     if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
+    navigate(href);
   };
 
   const reset = () => {

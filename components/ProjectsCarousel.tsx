@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import { PROJECTS, type Project } from "@/lib/projects";
 import { categoryLabel } from "./ProjectCard";
-import { ProjectCover } from "./ProjectVisuals";
+import { ProjectCover, ProjectMedia } from "./ProjectVisuals";
 import { ProgressBar, RevealText } from "./motion";
 
 const TITLE = { fr: "Tout le portfolio", en: "The full portfolio" };
@@ -90,11 +90,11 @@ function CarouselCard({ p, i, progress }: { p: Project; i: number; progress: Ret
   const scale = useTransform(progress, [center - 0.35, center, center + 0.35], [0.9, 1, 0.9]);
   return (
     <motion.div style={{ scale, width: "max(240px, min(30vw, 440px, calc((100vh - 420px) * 0.8)))" }} className="shrink-0 origin-bottom">
-      <Link href={`/projets/${p.slug}/`} className="group block">
+      <Link href={`/projets/${p.slug}/`} className="group block" data-cursor="view">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-mist shadow-soft transition-shadow duration-500 group-hover:shadow-lift">
-          <ProjectCover p={p} />
-          <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[13px] font-semibold tabular-nums text-ink backdrop-blur-md">{String(i + 1).padStart(2, "0")}</span>
-          <span className="absolute bottom-4 right-4 grid size-12 translate-y-2 place-items-center rounded-full bg-white text-ink opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+          <ProjectMedia p={p} parallax={0} />
+          <span className="absolute left-4 top-4 z-[2] rounded-full bg-white/85 px-3 py-1 text-[13px] font-semibold tabular-nums text-ink backdrop-blur-md">{String(i + 1).padStart(2, "0")}</span>
+          <span className="absolute bottom-4 right-4 z-[2] grid size-12 translate-y-2 place-items-center rounded-full bg-white text-ink opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
             <ArrowUpRight className="size-5" strokeWidth={1.8} />
           </span>
         </div>

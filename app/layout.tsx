@@ -7,6 +7,8 @@ import Footer from "@/components/Footer";
 import Preloader from "@/components/Preloader";
 import ChatBot from "@/components/ChatBot";
 import SmoothScroll from "@/components/motion/SmoothScroll";
+import Cursor from "@/components/motion/Cursor";
+import { PageTransitionProvider } from "@/components/motion/PageTransition";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -52,14 +54,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans">
         <LangProvider>
-          <SmoothScroll />
-          <Preloader />
-          <div id="rb-site">
-            <Header />
-            <main id="contenu">{children}</main>
-            <Footer />
-          </div>
-          <ChatBot />
+          <PageTransitionProvider>
+            <SmoothScroll />
+            <Preloader />
+            <div id="rb-site">
+              <Header />
+              <main id="contenu" className="relative z-10 rounded-b-[32px] bg-white shadow-[0_24px_60px_-30px_rgba(10,10,10,0.35)] md:rounded-b-[48px]">
+                {children}
+              </main>
+              <Footer />
+            </div>
+            <ChatBot />
+            <Cursor />
+          </PageTransitionProvider>
         </LangProvider>
       </body>
     </html>

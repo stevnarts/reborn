@@ -6,7 +6,8 @@ Site vitrine bilingue (FR / EN) de **Reborn**, agence de branding : « On fait r
 
 - [Next.js 15](https://nextjs.org) (App Router, export statique) + React 19
 - Tailwind CSS 4
-- Motion (animations, transitions de pages, segmented control, toggle de langue)
+- Motion (animations au scroll, transitions de pages en rideau, curseur personnalisé, boutons magnétiques, segmented control, toggle de langue)
+- Lenis (scroll fluide)
 - Three.js (forme organique bleu azur du hero, chargée à la demande)
 - LottieFiles (`@lottiefiles/dotlottie-react`, animation de confirmation du formulaire, WASM auto-hébergé dans `public/lottie`)
 - Lucide (icônes)
@@ -46,6 +47,8 @@ Certains contenus sont des **exemples** à remplacer par de vraies informations 
 - Logos « Ils nous font confiance » (noms des projets fictifs)
 - Téléphone, adresse et liens réseaux sociaux — `CONTACT`
 - Fourchettes de prix et délais donnés par le bot — `lib/bot.ts`
+- FAQ de la page Services (prix, délais, travail à l'international, suivi après livraison) — `SERVICES_PAGE.faq`
+- Avant / Après de l'accueil (« Le Bistrot du 11e » → Maison Ardoise, projet fictif) — `components/BeforeAfter.tsx`
 
 L'étude de cas **L'étape Rose** est un vrai projet, présenté comme projet conceptuel de fin d'études (LISAA).
 

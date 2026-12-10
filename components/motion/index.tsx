@@ -26,8 +26,10 @@ export function RevealText({
   accent = false,
   delay = 0,
   immediate = false,
+  id,
 }: {
   text: string;
+  id?: string;
   as?: "h1" | "h2" | "h3" | "p";
   className?: string;
   accent?: boolean;
@@ -39,7 +41,7 @@ export function RevealText({
   const words = text.split(" ");
   const anim = immediate ? { animate: "show" } : { whileInView: "show", viewport: { once: true, margin: "-12% 0px" } };
   return (
-    <Tag key={text} className={className} initial={reduce ? false : "hidden"} {...anim} aria-label={text + (accent ? "." : "")}>
+    <Tag key={text} id={id} className={className} initial={reduce ? false : "hidden"} {...anim} aria-label={text + (accent ? "." : "")}>
       {words.map((w, i) => (
         <span key={i} aria-hidden className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-top">
           <motion.span
@@ -162,5 +164,59 @@ export function ProgressBar({ progress, className = "" }: { progress: MotionValu
     <div className={`h-[3px] overflow-hidden rounded-full bg-black/[0.08] ${className}`}>
       <motion.div style={{ scaleX: progress }} className="h-full origin-left rounded-full bg-azure" />
     </div>
+  );
+}
+
+/**
+ * Texte qui « roule » au survol : chaque lettre remonte et laisse place à sa copie
+ * (effet des liens de quang.studio). S'active sur le survol du parent `.group`.
+ */
+export function RollText({ text, className = "" }: { text: string; className?: string }) {
+  const chars = Array.from(text);
+  const row = (extra: string) => (
+    <span aria-hidden className={`flex whitespace-pre ${extra}`}>
+      {chars.map((c, i) => (
+        <span key={i} className="roll-char inline-block" style={{ transitionDelay: `${i * 14}ms` }}>
+          {c}
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <span className={`roll relative inline-flex overflow-hidden ${className}`}>
+      <span className="sr-only">{text}</span>
+      {row("")}
+      {row("absolute left-0 top-full")}
+    </span>
+  );
+}
+
+/** Aimantation : l'élément suit légèrement la souris quand elle passe dessus. */
+export function useMagnetic(strength = 0.3) {
+  const reduce = useReducedMotion();
+  const x = useSpring(0, { stiffness: 260, damping: 18, mass: 0.5 });
+  const y = useSpring(0, { stiffness: 260, damping: 18, mass: 0.5 });
+  if (reduce) return {};
+  return {
+    style: { x, y },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      if (e.pointerType !== "mouse") return;
+      const r = e.currentTarget.getBoundingClientRect();
+      x.set((e.clientX - (r.left + r.width / 2)) * strength);
+      y.set((e.clientY - (r.top + r.height / 2)) * strength);
+    },
+    onPointerLeave: () => {
+      x.set(0);
+      y.set(0);
+    },
+  };
+}
+
+export function Magnetic({ children, strength = 0.35, className = "" }: { children: React.ReactNode; strength?: number; className?: string }) {
+  const m = useMagnetic(strength);
+  return (
+    <motion.span {...m} className={`inline-flex ${className}`}>
+      {children}
+    </motion.span>
   );
 }

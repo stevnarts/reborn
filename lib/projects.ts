@@ -26,6 +26,8 @@ export type Project = {
   highlight: L;
   cover: string;
   coverPosition?: string;
+  /** Visuel dévoilé au survol (sinon : le logotype de la marque) */
+  hoverImage?: string;
   brand: { bg: string; fg: string; accent: string; colors: { hex: string; name: L }[] };
   wordmarkStyle?: string;
   scope: L;
@@ -55,6 +57,7 @@ export const PROJECTS: Project[] = [
     highlight: { fr: "Un système du maillot au magazine", en: "One system, from jersey to magazine" },
     cover: "/projets/etape-rose/hero.jpg",
     coverPosition: "50% 40%",
+    hoverImage: "/projets/etape-rose/maillot.jpg",
     brand: {
       bg: "#1d1a1c",
       fg: "#ffffff",
