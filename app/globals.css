@@ -77,6 +77,18 @@ html.rb-seen #rb-preloader {
   animation: rb-marquee 40s linear infinite;
 }
 
+@keyframes rb-blob {
+  0%,
+  100% {
+    border-radius: 47% 53% 45% 55% / 52% 44% 56% 48%;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    border-radius: 55% 45% 52% 48% / 45% 55% 45% 55%;
+    transform: rotate(8deg) scale(1.03);
+  }
+}
+
 @keyframes rb-fill {
   from {
     transform: scaleX(0);

@@ -13,8 +13,10 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("fr");
 
   useEffect(() => {
-    const saved = localStorage.getItem("reborn-lang");
-    if (saved === "en" || saved === "fr") setLangState(saved);
+    try {
+      const saved = localStorage.getItem("reborn-lang");
+      if (saved === "en" || saved === "fr") setLangState(saved);
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -23,7 +25,9 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    localStorage.setItem("reborn-lang", l);
+    try {
+      localStorage.setItem("reborn-lang", l);
+    } catch {}
   }, []);
 
   const t = useCallback((l: L) => l[lang], [lang]);

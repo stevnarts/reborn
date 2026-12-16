@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Sphère « en renaissance » : une forme organique bleu azur qui respire.
@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
  */
 export default function HeroScene() {
   const ref = useRef<HTMLDivElement>(null);
+  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -18,7 +19,14 @@ export default function HeroScene() {
 
     import("three").then((THREE) => {
       if (disposed || !el) return;
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+      } catch {
+        // WebGL indisponible (navigateur ou appareil) : forme de repli en CSS
+        setFallback(true);
+        return;
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       el.appendChild(renderer.domElement);
@@ -121,5 +129,11 @@ export default function HeroScene() {
     };
   }, []);
 
-  return <div ref={ref} aria-hidden className="absolute inset-0" />;
+  return (
+    <div ref={ref} aria-hidden className="absolute inset-0">
+      {fallback && (
+        <div className="absolute inset-[14%] animate-[rb-blob_9s_ease-in-out_infinite] bg-[radial-gradient(circle_at_34%_28%,#bfe3ff_0%,#4db4ff_22%,#0096FF_48%,#0060b8_100%)] shadow-[0_40px_80px_-30px_rgba(0,150,255,0.55)]" />
+      )}
+    </div>
+  );
 }
