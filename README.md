@@ -31,7 +31,7 @@ Déploiement conseillé : importer le dépôt sur Vercel (aucune configuration n
 | `components/` | Header iOS, toggle FR/EN, preloader, bot « Mon copain Reborn », footer, cartes… |
 | `components/views/` | Contenu de chaque page |
 | `lib/content.ts` | Tous les textes FR/EN (accueil, agence, contact, footer) |
-| `lib/projects.ts` | Les 10 projets et leurs études de cas (avec chapitres optionnels : affiches, portraits, feed, détails) |
+| `lib/projects.ts` | Les 9 projets et leurs études de cas (avec chapitres optionnels : affiches, portraits, feed, détails) |
 | `lib/services.ts` | Les 6 services |
 | `lib/bot.ts` | Réponses et mots-clés du bot (FR/EN) |
 | `public/projets/etape-rose/` | Visuels de l'étude de cas L'étape Rose |
@@ -44,7 +44,7 @@ Certains contenus sont des **exemples** à remplacer par de vraies informations 
 - Chiffres clés (120+ projets, 12 ans, 98 %) — `lib/content.ts` → `HOME.stats`
 - Témoignages clients — `HOME.testimonials`
 - Équipe (4 membres fictifs, photos Unsplash) — `AGENCY.team`
-- Projets fictifs (Orbe, Maison Ardoise, Lueur, RC Vallée, Hôtel Céleste, Atelier Nomade, Kōen, Volta) et leurs résultats — `lib/projects.ts`
+- Projets fictifs (Orbe, Maison Ardoise, Lueur, Hôtel Céleste, Atelier Nomade, Kōen, Volta) et leurs résultats — `lib/projects.ts`
 - Logos « Ils nous font confiance » (noms des projets fictifs)
 - Téléphone, adresse et liens réseaux sociaux — `CONTACT`
 - Fourchettes de prix et délais donnés par le bot — `lib/bot.ts`

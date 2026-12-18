@@ -483,52 +483,6 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    slug: "racing-club-vallee",
-    name: "RC Vallée",
-    category: "identity",
-    year: "2024",
-    sector: { fr: "Club de sport · Football", en: "Sports club · Football" },
-    tagline: { fr: "Un nouveau blason pour un club centenaire.", en: "A new crest for a hundred-year-old club." },
-    highlight: { fr: "Record de ventes de maillots", en: "Record jersey sales" },
-    cover: u("photo-1431324155629-1a6deb1dec8d"),
-    brand: {
-      bg: "#0E3B2E",
-      fg: "#ffffff",
-      accent: "#F5C518",
-      colors: [
-        { hex: "#0E3B2E", name: { fr: "Vert vallée", en: "Valley green" } },
-        { hex: "#F5C518", name: { fr: "Or", en: "Gold" } },
-        { hex: "#FFFFFF", name: { fr: "Blanc", en: "White" } },
-      ],
-    },
-    wordmarkStyle: "condensed",
-    scope: { fr: "Blason, identité, maillots, billetterie", en: "Crest, identity, kits, ticketing" },
-    context: {
-      fr: "Le Racing Club Vallée fête ses 100 ans et monte en division supérieure. Son blason, retouché au fil des décennies, était devenu illisible.",
-      en: "Racing Club Vallée is celebrating its 100th anniversary and moving up a division. Its crest, tweaked over the decades, had become illegible.",
-    },
-    challenge: {
-      fr: "Moderniser sans trahir l'histoire : les supporters devaient reconnaître leur club au premier coup d'œil.",
-      en: "Modernise without betraying history: supporters had to recognise their club at first glance.",
-    },
-    solution: [
-      { fr: "Une consultation des supporters pour identifier les symboles intouchables.", en: "A supporter consultation to identify the untouchable symbols." },
-      { fr: "Un blason redessiné, plus simple, lisible du maillot jusqu'à l'icône d'application.", en: "A redrawn, simpler crest, legible from the jersey to the app icon." },
-      { fr: "Une typographie condensée sur mesure pour les numéros et la signalétique du stade.", en: "A custom condensed typeface for numbers and stadium signage." },
-    ],
-    results: [
-      { value: "+54 %", label: { fr: "de ventes de maillots", en: "jersey sales" } },
-      { value: "87 %", label: { fr: "d'avis favorables des supporters", en: "supporter approval" } },
-      { value: "3", label: { fr: "nouveaux partenaires signés", en: "new sponsors signed" } },
-    ],
-    gallery: [
-      { kind: "img", src: u("photo-1431324155629-1a6deb1dec8d"), alt: { fr: "Stade de football", en: "Football stadium" }, span: "wide" },
-      { kind: "wordmark" },
-      { kind: "img", src: u("photo-1579952363873-27f3bade9f55"), alt: { fr: "Ballon sur la pelouse", en: "Ball on the pitch" } },
-      { kind: "palette", span: "wide" },
-    ],
-  },
-  {
     slug: "hotel-celeste",
     name: "Hôtel Céleste",
     category: "digital",
