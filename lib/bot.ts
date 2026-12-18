@@ -69,10 +69,14 @@ export const REPLIES: Record<string, BotReply> = {
   projects: {
     id: "projects",
     text: {
-      fr: "On a accompagné une fintech, un restaurant, une marque de cosmétiques, un club de foot, un hôtel, une marque de mode et plein d'autres. Mon coup de cœur ? L'étape Rose, une identité de course caritative sur 24h, du maillot au magazine. Va jeter un œil !",
-      en: "We've worked with a fintech, a restaurant, a cosmetics brand, a football club, a hotel, a fashion label and many more. My favourite? L'étape Rose, an identity for a 24-hour charity race, from jersey to magazine. Go take a look!",
+      fr: "On a accompagné une fintech, un restaurant, une marque de cosmétiques, un club de foot, un hôtel, une marque de mode et plein d'autres. Mes coups de cœur ? L'étape Rose, une identité de course caritative sur 24h, du maillot au magazine, et le Racing Club Chambéry, une saison d'affiches de match et un media day. Va jeter un œil !",
+      en: "We've worked with a fintech, a restaurant, a cosmetics brand, a football club, a hotel, a fashion label and many more. My favourites? L'étape Rose, an identity for a 24-hour charity race, from jersey to magazine, and Racing Club Chambéry, a season of match posters and a media day. Go take a look!",
     },
-    links: [P, { label: { fr: "L'étape Rose", en: "L'étape Rose" }, href: "/projets/etape-rose/" }],
+    links: [
+      P,
+      { label: { fr: "L'étape Rose", en: "L'étape Rose" }, href: "/projets/etape-rose/" },
+      { label: { fr: "Racing Club Chambéry", en: "Racing Club Chambéry" }, href: "/projets/racing-club-chambery/" },
+    ],
   },
   etapeRose: {
     id: "etapeRose",
@@ -81,6 +85,14 @@ export const REPLIES: Record<string, BotReply> = {
       en: "L'étape Rose is a 24-hour charity cycling relay in Le Mans, raising funds for breast cancer research. We turned it into a true competition brand: a pink with grit, a paddock-style logotype, and a whole system from jersey to magazine. It's a concept project from a final-year school project.",
     },
     links: [{ label: { fr: "Voir l'étude de cas", en: "View the case study" }, href: "/projets/etape-rose/" }],
+  },
+  rcChambery: {
+    id: "rcChambery",
+    text: {
+      fr: "Le Racing Club Chambéry, c'est un club de Régional 2 de la Ligue de football de Nouvelle-Aquitaine, fondé en 1971. On l'accompagne depuis la saison 2025/26 : affiches de match, résultats du week-end et un media day de 912 photos. Le fil rouge ? Un titrage gothique, le bandeau « Fierté et Honneur » et le blason pomme de pin.",
+      en: "Racing Club Chambéry is a Régional 2 club in the Nouvelle-Aquitaine football league, founded in 1971. We've been working with them since the 2025/26 season: match posters, weekend results and a 912-photo media day. The common thread? Blackletter titles, the “Fierté et Honneur” banner and the pine cone crest.",
+    },
+    links: [{ label: { fr: "Voir l'étude de cas", en: "View the case study" }, href: "/projets/racing-club-chambery/" }],
   },
   team: {
     id: "team",
@@ -161,6 +173,7 @@ export const REPLIES: Record<string, BotReply> = {
 
 const RULES: [string, string[]][] = [
   ["etapeRose", ["etape rose", "rose", "velo", "cycl", "course", "maillot"]],
+  ["rcChambery", ["chambery", "racing", "foot", "soccer", "affiche", "poster", "media day", "gameday", "match"]],
   ["start", ["demarrer", "commencer", "lancer", "travailler avec", "bosser avec", "start", "begin", "kick off", "work with", "hire"]],
   ["pricing", ["prix", "tarif", "cout", "coute", "combien", "budget", "devis", "cher", "price", "pricing", "cost", "quote", "how much", "expensive", "rate"]],
   ["timeline", ["delai", "combien de temps", "duree", "semaine", "rapide", "urgent", "quand", "how long", "timeline", "deadline", "weeks", "fast", "when"]],

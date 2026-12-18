@@ -10,6 +10,7 @@ import { Reveal, SafeImg, Eyebrow } from "../ui";
 import { BrandPalette, BrandWordmark, ProjectCover } from "../ProjectVisuals";
 import { categoryLabel } from "../ProjectCard";
 import CtaBlock from "../CtaBlock";
+import CaseChapters from "../CaseChapters";
 import { Parallax, RevealText, ScrollScale } from "../motion";
 
 export default function CaseStudyView({ slug }: { slug: string }) {
@@ -106,16 +107,20 @@ export default function CaseStudyView({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section className="container-rb pb-12">
-        <RevealText text={t(COMMON.gallery)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {p.gallery.map((g, i) => (
-            <Reveal key={i} delay={(i % 3) * 0.06} className={g.span === "wide" ? "md:col-span-2" : ""}>
-              <GalleryTile g={g} p={p} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <CaseChapters p={p} />
+
+      {p.gallery.length > 0 && (
+        <section className="container-rb pb-12">
+          <RevealText text={t(COMMON.gallery)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {p.gallery.map((g, i) => (
+              <Reveal key={i} delay={(i % 3) * 0.06} className={g.span === "wide" ? "md:col-span-2" : ""}>
+                <GalleryTile g={g} p={p} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="container-rb py-16">
         <Link href={`/projets/${next.slug}/`} className="group flex items-center justify-between gap-6 rounded-[28px] bg-mist p-6 transition hover:bg-[#eef1f5] md:p-8">

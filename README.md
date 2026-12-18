@@ -31,10 +31,11 @@ Déploiement conseillé : importer le dépôt sur Vercel (aucune configuration n
 | `components/` | Header iOS, toggle FR/EN, preloader, bot « Mon copain Reborn », footer, cartes… |
 | `components/views/` | Contenu de chaque page |
 | `lib/content.ts` | Tous les textes FR/EN (accueil, agence, contact, footer) |
-| `lib/projects.ts` | Les 9 projets et leurs études de cas |
+| `lib/projects.ts` | Les 10 projets et leurs études de cas (avec chapitres optionnels : affiches, portraits, feed, détails) |
 | `lib/services.ts` | Les 6 services |
 | `lib/bot.ts` | Réponses et mots-clés du bot (FR/EN) |
 | `public/projets/etape-rose/` | Visuels de l'étude de cas L'étape Rose |
+| `public/projets/racing-club-chambery/` | Visuels de l'étude de cas Racing Club Chambéry |
 
 ## À remplacer avant la mise en ligne
 
@@ -50,6 +51,6 @@ Certains contenus sont des **exemples** à remplacer par de vraies informations 
 - FAQ de la page Services (prix, délais, travail à l'international, suivi après livraison) — `SERVICES_PAGE.faq`
 - Avant / Après de l'accueil (« Le Bistrot du 11e » → Maison Ardoise, projet fictif) — `components/BeforeAfter.tsx`
 
-L'étude de cas **L'étape Rose** est un vrai projet, présenté comme projet conceptuel de fin d'études (LISAA).
+Deux études de cas sont de vrais projets : **L'étape Rose**, présentée comme projet conceptuel de fin d'études (LISAA), et **Racing Club Chambéry**, client régulier (affiches de match, résultats, media day ; visuels dans `public/projets/racing-club-chambery/`).
 
 Le formulaire « Démarrer un projet » simule l'envoi : à brancher sur un service (Formspree, Resend, etc.) dans `components/views/ContactView.tsx`.

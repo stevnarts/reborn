@@ -1,10 +1,11 @@
 import type { L } from "./i18n";
 
-export type Category = "identity" | "strategy" | "digital" | "naming";
+export type Category = "identity" | "art" | "strategy" | "digital" | "naming";
 
 export const CATEGORIES: { id: Category | "all"; label: L }[] = [
   { id: "all", label: { fr: "Tous", en: "All" } },
   { id: "identity", label: { fr: "Identité visuelle", en: "Visual identity" } },
+  { id: "art", label: { fr: "Direction artistique", en: "Art direction" } },
   { id: "strategy", label: { fr: "Stratégie", en: "Strategy" } },
   { id: "digital", label: { fr: "Digital", en: "Digital" } },
   { id: "naming", label: { fr: "Naming", en: "Naming" } },
@@ -14,6 +15,25 @@ export type GalleryItem =
   | { kind: "img"; src: string; alt: L; span?: "wide" | "tall" }
   | { kind: "wordmark"; span?: "wide" | "tall" }
   | { kind: "palette"; span?: "wide" | "tall" };
+
+/** Visuel d'un chapitre : `caption` et `sub` s'affichent sous l'image (ou en pastille), `ratio` fixe les proportions d'un détail. */
+export type Shot = { src: string; alt: L; caption?: L; sub?: L; big?: boolean; position?: string; ratio?: string };
+
+/**
+ * Chapitres d'une étude de cas, affichés entre les résultats et la galerie :
+ * affiches en défilement horizontal, portraits en mosaïque, mise en situation sur téléphone, détails du système graphique.
+ */
+export type Chapter = {
+  kind: "posters" | "portraits" | "feed" | "details";
+  kicker: L;
+  title: L;
+  text: L;
+  items: Shot[];
+  /** Publication mise en avant dans la maquette de téléphone (chapitre « feed ») */
+  post?: Shot;
+  /** Photo de profil du compte dans la maquette de téléphone (chapitre « feed ») */
+  avatar?: string;
+};
 
 export type Project = {
   slug: string;
@@ -36,11 +56,13 @@ export type Project = {
   solution: L[];
   results: { value: string; label: L }[];
   gallery: GalleryItem[];
+  chapters?: Chapter[];
   note?: L;
   dark?: boolean;
 };
 
 const u = (id: string, w = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
+const same = (s: string): L => ({ fr: s, en: s });
 
 export const PROJECTS: Project[] = [
   {
@@ -118,6 +140,210 @@ export const PROJECTS: Project[] = [
       { kind: "img", src: "/projets/etape-rose/mosaique.jpg", alt: { fr: "Mosaïque pour les réseaux sociaux", en: "Social media grid" } },
     ],
     dark: true,
+  },
+  {
+    slug: "racing-club-chambery",
+    name: "Racing Club Chambéry",
+    category: "art",
+    year: "2026",
+    yearLabel: { fr: "Saisons 25/26 et 26/27", en: "2025/26 & 2026/27 seasons" },
+    sector: { fr: "Sport · Football amateur", en: "Sport · Grassroots football" },
+    tagline: {
+      fr: "Une identité à faire vivre chaque week-end : affiches de match, résultats et media day pour un club de Régional 2.",
+      en: "An identity to bring to life every weekend: match posters, results and a media day for a Régional 2 football club.",
+    },
+    highlight: { fr: "Une saison d'affiches et un media day", en: "A season of posters and a media day" },
+    cover: "/projets/racing-club-chambery/cover.jpg",
+    hoverImage: "/projets/racing-club-chambery/survol.jpg",
+    brand: {
+      bg: "#0F2A1B",
+      fg: "#ECE3D5",
+      accent: "#267556",
+      colors: [
+        { hex: "#267556", name: { fr: "Vert club", en: "Club green" } },
+        { hex: "#0F2A1B", name: { fr: "Vert sapin", en: "Pine green" } },
+        { hex: "#AE8149", name: { fr: "Or", en: "Gold" } },
+        { hex: "#ECE3D5", name: { fr: "Papier crème", en: "Cream paper" } },
+        { hex: "#141414", name: { fr: "Noir", en: "Black" } },
+      ],
+    },
+    wordmarkStyle: "condensed",
+    scope: {
+      fr: "Affiches de match, résultats du week-end, media day, direction artistique",
+      en: "Match posters, weekend results, media day, art direction",
+    },
+    context: {
+      fr: "Fondé en 1971, le Racing Club Chambéry joue dans la Ligue de football de Nouvelle-Aquitaine et vient d'être promu en Régional 2. Client régulier depuis la saison 2025/26, le club nous confie ses affiches de match, les résultats de toutes ses équipes et l'organisation de son media day.",
+      en: "Founded in 1971, Racing Club Chambéry plays in the Nouvelle-Aquitaine football league and has just been promoted to Régional 2. A regular client since the 2025/26 season, the club trusts us with its match posters, the results of all its teams and the organisation of its media day.",
+    },
+    challenge: {
+      fr: "Tenir une identité forte au rythme d'un club amateur : une affiche pour chaque rencontre, les scores de toutes les équipes chaque week-end, et des joueurs à mettre en avant. Chaque compétition devait avoir son ambiance sans jamais perdre le fil, pour que chaque visuel soit reconnu au premier coup d'œil.",
+      en: "Keep a strong identity at the pace of an amateur club: a poster for every fixture, the scores of every team each weekend, and players to put in the spotlight. Each competition needed its own mood without ever losing the thread, so that every visual is recognised at a glance.",
+    },
+    solution: [
+      {
+        fr: "Une affiche pour chaque rencontre, du championnat aux coupes, avec un univers propre à chaque compétition.",
+        en: "A poster for every fixture, from league to cup, each competition with a world of its own.",
+      },
+      {
+        fr: "Les résultats du week-end : les scores de toutes les équipes du club, publiés dans le même fil visuel.",
+        en: "Weekend results: the scores of every team in the club, published within the same visual thread.",
+      },
+      {
+        fr: "Un media day en début de saison : l'organisation du shooting studio de tout l'effectif.",
+        en: "A media day at the start of the season: organising the studio shoot of the whole squad.",
+      },
+      {
+        fr: "Des signatures qui reviennent d'une affiche à l'autre : titrage gothique, bandeau « Fierté et Honneur » et blason pomme de pin.",
+        en: "Signature elements that come back from one poster to the next: blackletter titles, the “Fierté et Honneur” banner and the pine cone crest.",
+      },
+    ],
+    results: [
+      { value: "10", label: { fr: "affiches de match, du championnat aux coupes", en: "match posters, from league to cup" } },
+      { value: "912", label: { fr: "photos prises au media day", en: "photos taken at the media day" } },
+      { value: "2", label: { fr: "saisons de collaboration", en: "seasons working together" } },
+    ],
+    gallery: [],
+    chapters: [
+      {
+        kind: "posters",
+        kicker: { fr: "Chapitre I", en: "Chapter I" },
+        title: { fr: "Les affiches de match", en: "Match posters" },
+        text: {
+          fr: "Dix affiches, du championnat aux coupes. Chaque compétition a son univers, et la saison 2026/27 a sa série Gameday : titrage gothique, papier crème, noir et or.",
+          en: "Ten posters, from league to cup. Each competition has its own world, and the 2026/27 season has its Gameday series: blackletter titles, cream paper, black and gold.",
+        },
+        items: [
+          {
+            src: "/projets/racing-club-chambery/affiche-classico.jpg",
+            caption: same("Classico Villenavais"),
+            sub: { fr: "Coupe de France, 4e tour", en: "Coupe de France, 4th round" },
+            alt: { fr: "Affiche Classico Villenavais, Jeunesse Villenavaise contre Racing Club Chambéry", en: "Classico Villenavais poster, Jeunesse Villenavaise v Racing Club Chambéry" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-chamois-niortais.jpg",
+            caption: { fr: "Jour de coupe", en: "Cup day" },
+            sub: { fr: "Coupe de France, 7e tour : une première pour le club", en: "Coupe de France, 7th round: a first for the club" },
+            alt: { fr: "Affiche Jour de coupe, Racing Club Chambéry contre Chamois Niortais Saint Flo", en: "Cup day poster, Racing Club Chambéry v Chamois Niortais Saint Flo" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-biscarrosse.jpg",
+            caption: same("Gameday · Biscarrosse"),
+            sub: { fr: "Régional 2, saison 2026/27", en: "Régional 2, 2026/27 season" },
+            alt: { fr: "Affiche Gameday, Racing Club Chambéry contre Biscarrosse", en: "Gameday poster, Racing Club Chambéry v Biscarrosse" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-saint-bruno.jpg",
+            caption: same("Gameday · Saint-Bruno"),
+            sub: { fr: "Régional 2, 10e journée", en: "Régional 2, matchday 10" },
+            alt: { fr: "Affiche Gameday, US Saint-Bruno contre Racing Club Chambéry", en: "Gameday poster, US Saint-Bruno v Racing Club Chambéry" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-gironde-gameday.jpg",
+            caption: same("Gameday · Mérignac"),
+            sub: { fr: "Coupe de Gironde, demi-finale", en: "Coupe de Gironde, semi-final" },
+            alt: { fr: "Affiche Gameday, demi-finale de Coupe de Gironde contre le Sport Athlétique Mérignacais", en: "Gameday poster, Coupe de Gironde semi-final against Sport Athlétique Mérignacais" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-gironde-jour-de-match.jpg",
+            caption: { fr: "Jour de match", en: "Matchday" },
+            sub: { fr: "Coupe de Gironde, demi-finale", en: "Coupe de Gironde, semi-final" },
+            alt: { fr: "Affiche Jour de match, demi-finale de Coupe de Gironde", en: "Matchday poster, Coupe de Gironde semi-final" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-seignosse.jpg",
+            caption: same("Game · Seignosse"),
+            sub: same("Coupe Nouvelle-Aquitaine"),
+            alt: { fr: "Affiche Game, Racing Club Chambéry contre FC Seignosse Capbreton Soustons", en: "Game poster, Racing Club Chambéry v FC Seignosse Capbreton Soustons" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-mauleon.jpg",
+            caption: same("Gameday · Mauléon"),
+            sub: same("Régional 3"),
+            alt: { fr: "Affiche Gameday, Racing Club Chambéry contre SAM Mauléon", en: "Gameday poster, Racing Club Chambéry v SAM Mauléon" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-martignas.jpg",
+            caption: same("Gameday · Martignas"),
+            sub: { fr: "Régional 3, 6e journée", en: "Régional 3, matchday 6" },
+            alt: { fr: "Affiche Gameday, Martignas Illac FC contre Racing Club Chambéry", en: "Gameday poster, Martignas Illac FC v Racing Club Chambéry" },
+          },
+          {
+            src: "/projets/racing-club-chambery/affiche-saint-pierre-du-mont.jpg",
+            caption: same("Gameday · Saint-Pierre-du-Mont"),
+            sub: same("Régional 3"),
+            alt: { fr: "Affiche Gameday, SPC Saint-Pierre-du-Mont contre Racing Club Chambéry", en: "Gameday poster, SPC Saint-Pierre-du-Mont v Racing Club Chambéry" },
+          },
+        ],
+      },
+      {
+        kind: "portraits",
+        kicker: { fr: "Chapitre II", en: "Chapter II" },
+        title: { fr: "Le media day", en: "The media day" },
+        text: {
+          fr: "Un shooting studio en début de saison avec tout l'effectif : 912 photos, la matière première de toute la saison. Chacun joue avec l'objectif.",
+          en: "A studio shoot at the start of the season with the whole squad: 912 photos, the raw material for the entire season. Everyone plays to the camera.",
+        },
+        items: [
+          { src: "/projets/racing-club-chambery/corentin-jaune.jpg", caption: same("Corentin"), big: true, position: "50% 30%", alt: { fr: "Corentin, gardien en maillot jaune et noir, gants tendus vers l'objectif", en: "Corentin, goalkeeper in a yellow and black kit, gloves stretched towards the camera" } },
+          { src: "/projets/racing-club-chambery/hynsa.jpg", caption: same("Hynsa"), alt: { fr: "Hynsa, en maillot noir et or, avance la main vers l'objectif", en: "Hynsa, in the black and gold kit, reaching towards the camera" } },
+          { src: "/projets/racing-club-chambery/matheo-selfie.jpg", caption: same("Mathéo"), alt: { fr: "Mathéo, grand sourire, en maillot vert et blanc, cadré au grand angle", en: "Mathéo, all smiles in the green and white kit, shot wide angle" } },
+          { src: "/projets/racing-club-chambery/cire.jpg", caption: same("Ciré"), alt: { fr: "Ciré, bras croisés en X sur la poitrine, maillot vert et blanc", en: "Ciré, arms crossed in an X over his chest, green and white kit" } },
+          { src: "/projets/racing-club-chambery/neil.jpg", caption: same("Neil"), alt: { fr: "Neil, cheveux bouclés, ballon sur l'épaule, maillot vert et blanc", en: "Neil, curly hair, ball on his shoulder, green and white kit" } },
+          { src: "/projets/racing-club-chambery/joshua.jpg", caption: same("Joshua"), alt: { fr: "Joshua, en maillot noir et or, la main sur l'écusson", en: "Joshua, in the black and gold kit, hand on the crest" } },
+          { src: "/projets/racing-club-chambery/abdoulaye.jpg", caption: same("Abdoulaye"), position: "50% 40%", alt: { fr: "Abdoulaye, les mains en lunettes devant les yeux, maillot vert et blanc", en: "Abdoulaye, hands shaped like glasses over his eyes, green and white kit" } },
+          { src: "/projets/racing-club-chambery/aymane.jpg", caption: same("Aymane"), alt: { fr: "Aymane, en maillot noir et or, tend le ballon vers l'objectif", en: "Aymane, in the black and gold kit, holding the ball out to the camera" } },
+          { src: "/projets/racing-club-chambery/romain.jpg", caption: same("Romain"), alt: { fr: "Romain, grand sourire, cadré au grand angle en maillot vert et blanc", en: "Romain, big smile, shot wide angle in the green and white kit" } },
+          { src: "/projets/racing-club-chambery/sabri.jpg", caption: same("Sabri"), alt: { fr: "Sabri, souriant, pointe l'écusson de son maillot vert et blanc", en: "Sabri, smiling, pointing at the crest on his green and white kit" } },
+          { src: "/projets/racing-club-chambery/benjamin.jpg", caption: same("Benjamin"), alt: { fr: "Benjamin, gardien en maillot jaune et noir, gants tendus vers l'objectif", en: "Benjamin, goalkeeper in a yellow and black kit, gloves stretched towards the camera" } },
+          { src: "/projets/racing-club-chambery/ibra-joshua.jpg", caption: same("Ibra & Joshua"), big: true, position: "50% 32%", alt: { fr: "Ibra et Joshua, en maillot noir et or, se saluent en studio", en: "Ibra and Joshua, in the black and gold kit, greeting each other in the studio" } },
+          { src: "/projets/racing-club-chambery/corentin-vert.jpg", caption: same("Corentin"), alt: { fr: "Corentin, gardien en maillot vert clair, gants tendus vers l'objectif", en: "Corentin, goalkeeper in a light green kit, gloves stretched towards the camera" } },
+          { src: "/projets/racing-club-chambery/matheo-poing.jpg", caption: same("Mathéo"), alt: { fr: "Mathéo, poing levé et grand sourire, en maillot noir et or", en: "Mathéo, fist raised and smiling, in the black and gold kit" } },
+        ],
+      },
+      {
+        kind: "feed",
+        kicker: { fr: "Diffusion", en: "Distribution" },
+        avatar: "/projets/racing-club-chambery/avatar.jpg",
+        title: { fr: "Pensées pour le feed", en: "Designed for the feed" },
+        text: {
+          fr: "Format 4:5, lisibles en vignette comme en plein écran, pour les réseaux sociaux du club.",
+          en: "4:5 format, legible as a thumbnail and full screen, made for the club's social media.",
+        },
+        post: {
+          src: "/projets/racing-club-chambery/affiche-saint-bruno.jpg",
+          caption: { fr: "Gameday. Samedi 19:00, Stade Monséjour.", en: "Gameday. Saturday 7pm, Stade Monséjour." },
+          alt: { fr: "Publication : affiche Gameday contre l'US Saint-Bruno", en: "Post: Gameday poster against US Saint-Bruno" },
+        },
+        items: [
+          { src: "/projets/racing-club-chambery/affiche-biscarrosse.jpg", alt: { fr: "Vignette : Gameday contre Biscarrosse", en: "Thumbnail: Gameday v Biscarrosse" } },
+          { src: "/projets/racing-club-chambery/affiche-saint-bruno.jpg", alt: { fr: "Vignette : Gameday contre l'US Saint-Bruno", en: "Thumbnail: Gameday v US Saint-Bruno" } },
+          { src: "/projets/racing-club-chambery/affiche-chamois-niortais.jpg", alt: { fr: "Vignette : Jour de coupe contre Chamois Niortais", en: "Thumbnail: Cup day v Chamois Niortais" } },
+          { src: "/projets/racing-club-chambery/affiche-classico.jpg", alt: { fr: "Vignette : Classico Villenavais", en: "Thumbnail: Classico Villenavais" } },
+          { src: "/projets/racing-club-chambery/affiche-seignosse.jpg", alt: { fr: "Vignette : Game contre Seignosse Capbreton Soustons", en: "Thumbnail: Game v Seignosse Capbreton Soustons" } },
+          { src: "/projets/racing-club-chambery/affiche-saint-pierre-du-mont.jpg", alt: { fr: "Vignette : Gameday contre Saint-Pierre-du-Mont", en: "Thumbnail: Gameday v Saint-Pierre-du-Mont" } },
+          { src: "/projets/racing-club-chambery/affiche-gironde-gameday.jpg", alt: { fr: "Vignette : Gameday, Coupe de Gironde", en: "Thumbnail: Gameday, Coupe de Gironde" } },
+          { src: "/projets/racing-club-chambery/affiche-gironde-jour-de-match.jpg", alt: { fr: "Vignette : Jour de match, Coupe de Gironde", en: "Thumbnail: Matchday, Coupe de Gironde" } },
+          { src: "/projets/racing-club-chambery/affiche-mauleon.jpg", alt: { fr: "Vignette : Gameday contre Mauléon", en: "Thumbnail: Gameday v Mauléon" } },
+        ],
+      },
+      {
+        kind: "details",
+        kicker: { fr: "Système graphique", en: "Graphic system" },
+        title: { fr: "Les signatures", en: "Signature elements" },
+        text: {
+          fr: "Un titrage gothique, un bandeau « Fierté et Honneur » et le blason pomme de pin reviennent d'une affiche à l'autre : c'est le fil qui relie toute la saison.",
+          en: "Blackletter titles, the “Fierté et Honneur” banner and the pine cone crest come back from one poster to the next: the thread that ties the whole season together.",
+        },
+        items: [
+          { src: "/projets/racing-club-chambery/detail-gameday-titrage.jpg", ratio: "1600 / 368", caption: { fr: "Titrage gothique de la série Gameday", en: "Blackletter title of the Gameday series" }, alt: { fr: "Détail : titrage gothique Gameday vert sur papier crème", en: "Detail: green blackletter Gameday title on cream paper" } },
+          { src: "/projets/racing-club-chambery/detail-classico-titrage.jpg", ratio: "1600 / 575", caption: { fr: "Titrage du Classico Villenavais", en: "Classico Villenavais title" }, alt: { fr: "Détail : titrage gothique Classico Villenavais", en: "Detail: Classico Villenavais blackletter title" } },
+          { src: "/projets/racing-club-chambery/detail-classico-bandeau.jpg", ratio: "1600 / 140", caption: { fr: "Bandeau d'en-tête du Classico", en: "Classico header band" }, alt: { fr: "Détail : bandeau d'en-tête, Jeunesse Villenavaise contre Racing Club Chambéry", en: "Detail: header band, Jeunesse Villenavaise v Racing Club Chambéry" } },
+          { src: "/projets/racing-club-chambery/detail-bandeau-fierte.jpg", ratio: "1600 / 64", caption: { fr: "Bandeau « Fierté et Honneur »", en: "“Fierté et Honneur” banner" }, alt: { fr: "Détail : bandeau Fierté et Honneur, Racing Club Chambéry, Club populaire", en: "Detail: Fierté et Honneur banner, Racing Club Chambéry, Club populaire" } },
+          { src: "/projets/racing-club-chambery/detail-etendard.jpg", ratio: "4 / 5", big: true, caption: { fr: "Blason pomme de pin", en: "Pine cone crest" }, alt: { fr: "Détail : étendard vert au blason pomme de pin du Racing Club Chambéry", en: "Detail: green banner bearing the Racing Club Chambéry pine cone crest" } },
+        ],
+      },
+    ],
   },
   {
     slug: "orbe",
@@ -486,6 +712,6 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const FEATURED = ["etape-rose", "orbe", "maison-ardoise"];
+export const FEATURED = ["etape-rose", "racing-club-chambery", "maison-ardoise"];
 
 export const getProject = (slug: string) => PROJECTS.find((p) => p.slug === slug);

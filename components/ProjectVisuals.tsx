@@ -32,9 +32,9 @@ export function BrandPalette({ p }: { p: Project }) {
   return (
     <div className="absolute inset-0 flex">
       {p.brand.colors.map((c) => (
-        <div key={c.hex} className="flex flex-1 flex-col justify-end p-4 md:p-5" style={{ background: c.hex, color: isLight(c.hex) ? "#0a0a0a" : "#fff" }}>
-          <span className="text-[14px] font-semibold">{t(c.name)}</span>
-          <span className="text-[12px] opacity-70">{c.hex}</span>
+        <div key={c.hex} className="flex min-w-0 flex-1 flex-col justify-end p-2.5 sm:p-4 md:p-5" style={{ background: c.hex, color: isLight(c.hex) ? "#0a0a0a" : "#fff" }}>
+          <span className="text-[13px] font-semibold leading-tight sm:text-[14px]">{t(c.name)}</span>
+          <span className="mt-0.5 truncate text-[10px] opacity-70 sm:text-[12px]">{c.hex}</span>
         </div>
       ))}
     </div>

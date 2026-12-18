@@ -159,9 +159,9 @@ export function VelocityMarquee({ children, baseVelocity = -2.2, className = "" 
 }
 
 /** Barre de progression liée à une MotionValue 0 → 1. */
-export function ProgressBar({ progress, className = "" }: { progress: MotionValue<number>; className?: string }) {
+export function ProgressBar({ progress, className = "", dark = false }: { progress: MotionValue<number>; className?: string; dark?: boolean }) {
   return (
-    <div className={`h-[3px] overflow-hidden rounded-full bg-black/[0.08] ${className}`}>
+    <div className={`h-[3px] overflow-hidden rounded-full ${dark ? "bg-white/[0.14]" : "bg-black/[0.08]"} ${className}`}>
       <motion.div style={{ scaleX: progress }} className="h-full origin-left rounded-full bg-azure" />
     </div>
   );
