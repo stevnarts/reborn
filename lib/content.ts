@@ -22,6 +22,13 @@ export const NAV: { href: string; label: L }[] = [
 
 export const CTA_LABEL: L = { fr: "Démarrer un projet", en: "Start a project" };
 
+/**
+ * Logos de la section « Ils nous font confiance » (fichiers dans public/logos/, SVG ou PNG transparent).
+ * Chemins écrits en entier, sans gabarit, pour que l'aperçu claude.ai les retrouve.
+ * Tant que la liste est vide, la section affiche les noms des projets.
+ */
+export const CLIENT_LOGOS: { name: string; src: string }[] = [];
+
 export const HOME = {
   eyebrow: { fr: "Agence de branding · Paris", en: "Branding agency · Paris" },
   title: { fr: "On fait renaître les marques.", en: "We bring brands back to life." },

@@ -6,7 +6,7 @@ import { animate, motion, useInView, useReducedMotion, useScroll, useTransform }
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { HOME, CTA_LABEL } from "@/lib/content";
+import { HOME, CTA_LABEL, CLIENT_LOGOS } from "@/lib/content";
 import { PROJECTS, FEATURED } from "@/lib/projects";
 import { SERVICES } from "@/lib/services";
 import { Pill, Reveal, SectionHeading, Eyebrow } from "../ui";
@@ -118,12 +118,26 @@ function Trust() {
         </h2>
       </div>
       <VelocityMarquee className="[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-        {PROJECTS.map((p) => (
-          <span key={p.slug} className="flex items-center whitespace-nowrap pr-12 text-[26px] font-bold tracking-[-0.03em] text-[#b7bcc4] md:pr-20 md:text-[34px]">
-            {p.name}
-            <span className="ml-12 size-2 rounded-full bg-azure/40 md:ml-20" />
-          </span>
-        ))}
+        {CLIENT_LOGOS.length > 0
+          ? CLIENT_LOGOS.map((l) => (
+              <span key={l.src} className="flex items-center pr-12 md:pr-20">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={l.src}
+                  alt={l.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-10 w-auto max-w-[180px] object-contain opacity-55 grayscale transition duration-500 ease-[var(--ease-ios)] hover:opacity-100 hover:grayscale-0 md:h-14 md:max-w-[220px]"
+                />
+                <span className="ml-12 size-2 rounded-full bg-azure/40 md:ml-20" />
+              </span>
+            ))
+          : PROJECTS.map((p) => (
+              <span key={p.slug} className="flex items-center whitespace-nowrap pr-12 text-[26px] font-bold tracking-[-0.03em] text-[#b7bcc4] md:pr-20 md:text-[34px]">
+                {p.name}
+                <span className="ml-12 size-2 rounded-full bg-azure/40 md:ml-20" />
+              </span>
+            ))}
       </VelocityMarquee>
     </section>
   );
