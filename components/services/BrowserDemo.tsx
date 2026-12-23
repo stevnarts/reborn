@@ -23,12 +23,13 @@ export default function BrowserDemo() {
   const grab = useRef<number | null>(null);
   const [room, setRoom] = useState(553);
   const small = Math.min(PHONE.w, room * 0.56);
-  const height = (PHONE.h * small) / PHONE.w;
 
   // k = 0 sur téléphone, 1 sur ordinateur ; tout le reste s'en déduit
   const k = useMotionValue(0.94);
   const [real, setReal] = useState(Math.round(mix(PHONE.real, DESK.real, 0.94)));
   const width = useTransform(k, (v) => mix(small, room, v));
+  // Tant que la place n'est pas mesurée, la maquette ne dépasse jamais de la scène
+  const edge = useTransform(width, (v) => `min(${v}px, calc(100% - 30px))`);
   const inner = useTransform(k, (v) => mix(PHONE.w, DESK.w, v));
   const innerH = useTransform(k, (v) => mix(PHONE.h, DESK.h, v));
   const scale = useTransform(k, (v) => mix(small, room, v) / mix(PHONE.w, DESK.w, v));
@@ -53,13 +54,14 @@ export default function BrowserDemo() {
   const device = real >= 1100 ? D.desktop : real >= 700 ? D.tablet : D.phone;
 
   return (
-    <div>
+    <div className="@container">
       <p className="mb-3 flex items-baseline gap-2 text-[17px] font-semibold tabular-nums md:text-[19px]">
         {t(device)}
         <span className="text-[15px] font-medium text-muted">{real} px</span>
       </p>
-      <div ref={stage} className="relative" style={{ height }}>
-        <motion.div style={{ width, height: frameH, y: "-50%" }} className="absolute left-0 top-1/2 overflow-hidden rounded-[14px] bg-white ring-1 ring-black/10 md:rounded-[22px]">
+      {/* Hauteur du téléphone, calculée en CSS pour que la page ne bouge pas au chargement */}
+      <div ref={stage} className="relative h-[min(500px,calc((100cqw-30px)*1.12))]">
+        <motion.div style={{ width: edge, height: frameH, y: "-50%" }} className="absolute left-0 top-1/2 overflow-hidden rounded-[14px] bg-white ring-1 ring-black/10 md:rounded-[22px]">
           <motion.div style={{ width: inner, height: innerH, scale }} className="@container flex origin-top-left flex-col">
             {/* Barre du navigateur */}
             <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-black/[0.08] px-4">
@@ -115,7 +117,7 @@ export default function BrowserDemo() {
           aria-valuenow={real}
           aria-valuetext={`${t(device)}, ${real} pixels`}
           data-cursor="none"
-          style={{ left: width }}
+          style={{ left: edge }}
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
           className="absolute top-1/2 z-10 -ml-7 -mt-7 size-14 !cursor-ew-resize touch-pan-y rounded-full [&_*]:!cursor-ew-resize"

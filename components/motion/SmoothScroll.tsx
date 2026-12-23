@@ -18,7 +18,8 @@ export default function SmoothScroll() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.95,
-      anchors: { offset: -96 },
+      // Lenis tient déjà compte de la marge de défilement (scroll-mt) de chaque ancre
+      anchors: true,
     });
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     let raf = 0;
