@@ -1,152 +1,142 @@
 "use client";
 
-import Link from "next/link";
-import { motion } from "motion/react";
-import { ArrowLeft, ArrowUpRight, Info } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { COMMON, HOME } from "@/lib/content";
-import { PROJECTS, getProject, type GalleryItem, type Project } from "@/lib/projects";
-import { Reveal, SafeImg, Eyebrow } from "../ui";
-import { BrandPalette, BrandWordmark, ProjectCover } from "../ProjectVisuals";
-import { categoryLabel } from "../ProjectCard";
-import CtaBlock from "../CtaBlock";
+import { COMMON } from "@/lib/content";
+import { PROJECTS, categoryLabel, getProject, type GalleryItem, type Project } from "@/lib/projects";
 import CaseChapters from "../CaseChapters";
-import { Parallax, RevealText, ScrollScale } from "../motion";
+import { Settle, Unfold } from "../motion";
+import { BrandPalette, BrandWordmark, ProjectCard, Shade, WideVisual } from "../ProjectVisuals";
+import { Rise, SafeImg } from "../ui";
 
 export default function CaseStudyView({ slug }: { slug: string }) {
   const { t } = useLang();
   const p = getProject(slug)!;
-  const idx = PROJECTS.findIndex((x) => x.slug === slug);
-  const next = PROJECTS[(idx + 1) % PROJECTS.length];
-  const accent = p.brand.accent === "#ffffff" ? "#0096FF" : p.brand.accent;
+  const next = PROJECTS[(PROJECTS.findIndex((x) => x.slug === slug) + 1) % PROJECTS.length];
+  // La première image suit le contexte, le reste de la galerie suit la solution : le texte et l'image alternent
+  const opening = p.gallery.find((g) => g.kind === "img") ?? p.gallery[0];
+  const rows = toRows(p.gallery.filter((g) => g !== opening));
+  const facts = [
+    { k: COMMON.sector, v: t(p.sector) },
+    { k: COMMON.year, v: p.yearLabel ? t(p.yearLabel) : p.year },
+    { k: COMMON.scope, v: t(p.scope) },
+  ];
 
   return (
     <article>
-      <section className="container-rb pt-28 md:pt-32">
-        <Link href="/projets/" className="inline-flex h-10 items-center gap-2 rounded-full bg-mist px-4 text-[14.5px] font-semibold text-ink transition hover:bg-[#eceff3] active:scale-95">
-          <ArrowLeft className="size-4" strokeWidth={2} />
-          {t(COMMON.backToProjects)}
-        </Link>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 140, damping: 20 }} className="mt-8 md:mt-10">
-          <p className="mb-4 inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: accent }}>
-            <span className="size-1.5 rounded-full" style={{ background: accent }} />
-            {t(categoryLabel(p))} · {t(p.sector)}
+      <header data-theme={p.bright ? "light" : "dark"} className="relative h-[100svh] min-h-[560px] overflow-hidden bg-ink text-white">
+        <div className="settle absolute inset-0">
+          <WideVisual p={p} eager />
+        </div>
+        <Shade p={p} />
+        <div className={`wrap absolute inset-x-0 bottom-0 pb-[clamp(24px,2.8vw,48px)] ${p.bright ? "wide:left-[56%] wide:w-[44%] wide:pl-0 wide:text-ink" : ""}`}>
+          <h1 className={`-ml-[0.04em] text-[clamp(50px,8.8vw,164px)] font-medium leading-[0.98] tracking-[-0.058em] ${p.bright ? "wide:text-[6.9vw]" : ""}`}>
+            <Rise text={p.name} delay={0.15} dot={false} />
+          </h1>
+          <p className="appear mt-5 max-w-[32em] text-lead leading-[1.4] text-balance" style={{ "--d": "0.5s" } as React.CSSProperties}>
+            {t(p.tagline)}
           </p>
-          <RevealText as="h1" immediate text={p.name} className="text-[clamp(48px,9vw,120px)] font-extrabold leading-[0.95] tracking-[-0.05em]" />
-          <p className="mt-5 max-w-3xl text-[19px] leading-relaxed text-graphite md:text-[23px]">{t(p.tagline)}</p>
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ type: "spring", stiffness: 100, damping: 20, delay: 0.1 }}
-          className="relative mt-10 aspect-[4/3] overflow-hidden rounded-[28px] bg-mist shadow-soft md:mt-14 md:aspect-[16/8]"
-        >
-          <Parallax amount={8}>
-            <ProjectCover p={p} eager />
-          </Parallax>
-        </motion.div>
-        <dl className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {[
-            [COMMON.client, { fr: p.name, en: p.name }],
-            [COMMON.sector, p.sector],
-            [COMMON.year, p.yearLabel ? { fr: `${t(p.yearLabel)}`, en: `${t(p.yearLabel)}` } : { fr: p.year, en: p.year }],
-            [COMMON.scope, p.scope],
-          ].map(([k, v], i) => (
-            <div key={i} className="rounded-[20px] bg-mist p-5">
-              <dt className="text-[13px] font-medium text-muted">{t(k)}</dt>
-              <dd className="mt-1 text-[15.5px] font-semibold leading-snug">{t(v)}</dd>
+        </div>
+      </header>
+
+      <div className="wrap section">
+        <dl className="grid gap-x-6 gap-y-7 text-body sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map((f, i) => (
+            <div key={i} className={`border-t border-line pt-4 ${i === 2 ? "sm:col-span-2" : ""}`}>
+              <dt className="text-muted">{t(f.k)}</dt>
+              <dd className="mt-1 font-medium leading-[1.45]">{f.v}</dd>
             </div>
           ))}
         </dl>
-        {p.note && (
-          <p className="mt-4 flex items-start gap-2.5 rounded-[20px] border border-black/[0.06] p-5 text-[14.5px] leading-relaxed text-muted">
-            <Info className="mt-0.5 size-[18px] shrink-0" strokeWidth={1.7} />
-            {t(p.note)}
-          </p>
-        )}
-      </section>
+        {p.note && <p className="mt-7 max-w-[56em] text-small text-muted">{t(p.note)}</p>}
 
-      <section className="container-rb grid gap-10 py-20 md:grid-cols-2 md:gap-16 md:py-28">
-        <Reveal>
-          <Eyebrow>{t(COMMON.context)}</Eyebrow>
-          <p className="text-[18px] leading-relaxed text-graphite md:text-[19px]">{t(p.context)}</p>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <Eyebrow>{t(COMMON.challenge)}</Eyebrow>
-          <p className="text-[18px] leading-relaxed text-graphite md:text-[19px]">{t(p.challenge)}</p>
-        </Reveal>
-      </section>
-
-      <section className="bg-mist py-20 md:py-28">
-        <div className="container-rb">
-          <RevealText text={t(COMMON.solution)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
-          <div className="grid gap-4 md:grid-cols-2">
-            {p.solution.map((s, i) => (
-              <Reveal key={i} delay={i * 0.06} className="flex gap-5 rounded-[24px] bg-white p-7 shadow-soft">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full text-[15px] font-bold text-white" style={{ background: accent }}>
-                  {i + 1}
-                </span>
-                <p className="text-[16.5px] leading-relaxed text-ink">{t(s)}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="container-rb py-20 md:py-28">
-        <RevealText text={t(COMMON.results)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
-        <div className="grid gap-4 md:grid-cols-3">
-          {p.results.map((r, i) => (
-            <Reveal key={i} delay={i * 0.08} className="rounded-[24px] bg-mist p-8">
-              <p className="text-[clamp(48px,6vw,72px)] font-extrabold leading-none tracking-[-0.04em]" style={{ color: accent }}>
-                {r.value}
-              </p>
-              <p className="mt-3 text-[16px] font-medium text-graphite">{t(r.label)}</p>
-            </Reveal>
+        <div className="mt-[clamp(72px,8.4vw,150px)] grid gap-x-6 gap-y-14 lg:grid-cols-2">
+          {[
+            { k: COMMON.context, v: p.context },
+            { k: COMMON.challenge, v: p.challenge },
+          ].map((b, i) => (
+            <section key={i}>
+              <h2 className="text-title">{t(b.k)}</h2>
+              <p className="mt-5 max-w-[32em] text-lead text-graphite">{t(b.v)}</p>
+            </section>
           ))}
         </div>
+      </div>
+
+      <CaseChapters p={p} to={1} />
+      {opening && (
+        <Unfold>
+          <GalleryVisual g={opening} p={p} />
+        </Unfold>
+      )}
+
+      <section className="wrap section">
+        <h2 className="text-title">{t(COMMON.solution)}</h2>
+        <ul className="mt-[clamp(28px,3.4vw,60px)] border-b border-line">
+          {p.solution.map((s, i) => (
+            <li key={i} className="border-t border-line py-[clamp(20px,2vw,34px)] text-heading">
+              <span className="block max-w-[38em]">{t(s)}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <CaseChapters p={p} />
-
-      {p.gallery.length > 0 && (
-        <section className="container-rb pb-12">
-          <RevealText text={t(COMMON.gallery)} className="mb-10 text-[clamp(34px,5vw,56px)] font-bold tracking-[-0.035em]" />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {p.gallery.map((g, i) => (
-              <Reveal key={i} delay={(i % 3) * 0.06} className={g.span === "wide" ? "md:col-span-2" : ""}>
-                <GalleryTile g={g} p={p} />
-              </Reveal>
-            ))}
-          </div>
+      <CaseChapters p={p} from={1} to={2} />
+      {rows.length > 0 && (
+        <section className="wrap space-y-3" aria-label={t(COMMON.gallery)}>
+          {rows.map((row, i) => (
+            <div key={i} className="flex flex-col gap-3 md:h-[clamp(300px,38vw,700px)] md:flex-row">
+              {row.map((g, k) => (
+                <div key={k} className={`relative overflow-hidden rounded-[22px] bg-mist md:aspect-auto md:rounded-[28px] ${g.wide ? "aspect-[4/3] md:flex-[2]" : "aspect-[4/5] md:flex-1"}`}>
+                  <Settle>
+                    <GalleryVisual g={g} p={p} />
+                  </Settle>
+                </div>
+              ))}
+            </div>
+          ))}
         </section>
       )}
 
-      <section className="container-rb py-16">
-        <Link href={`/projets/${next.slug}/`} className="group flex items-center justify-between gap-6 rounded-[28px] bg-mist p-6 transition hover:bg-[#eef1f5] md:p-8">
-          <div>
-            <p className="text-[14px] font-semibold text-muted">{t(COMMON.nextProject)}</p>
-            <p className="mt-1 text-[clamp(28px,4vw,44px)] font-bold tracking-[-0.03em]">{next.name}</p>
-          </div>
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-ink text-white transition-transform duration-500 group-hover:rotate-45">
-            <ArrowUpRight className="size-6" strokeWidth={1.8} />
-          </span>
-        </Link>
+      <section className={`wrap pb-[clamp(96px,12vw,200px)] ${rows.length > 0 ? "pt-[clamp(96px,12vw,200px)]" : ""}`}>
+        <h2 className="text-title">{t(COMMON.results)}</h2>
+        <ul className="mt-[clamp(24px,3vw,52px)] grid gap-x-6 gap-y-10 md:grid-cols-3">
+          {p.results.map((r, i) => (
+            <li key={i} className="border-t border-line pt-5">
+              <p className="-ml-[0.03em] text-[clamp(60px,8.4vw,156px)] font-medium leading-[1] tracking-[-0.06em]">{r.value}</p>
+              <p className="mt-3 max-w-[20em] text-body leading-[1.45] text-graphite">{t(r.label)}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <CtaBlock title={HOME.finalCta} sub={HOME.finalCtaSub} />
+      <CaseChapters p={p} from={2} />
+
+      <section className="p-2 md:p-3">
+        <ProjectCard p={next} as="h2" text={t(categoryLabel(next))} action={t(COMMON.nextProject)} className="h-[min(86svh,64vw)] min-h-[460px]" visual={<Settle><WideVisual p={next} /></Settle>} />
+      </section>
     </article>
   );
 }
 
-function GalleryTile({ g, p }: { g: GalleryItem; p: Project }) {
+/** Répartit la galerie en rangées de trois colonnes ; une rangée incomplète s'étire sur toute la largeur. */
+function toRows(items: GalleryItem[]) {
+  const rows: GalleryItem[][] = [];
+  let used = 3;
+  items.forEach((g) => {
+    const cols = g.wide ? 2 : 1;
+    if (used + cols > 3) {
+      rows.push([]);
+      used = 0;
+    }
+    rows[rows.length - 1].push(g);
+    used += cols;
+  });
+  return rows;
+}
+
+function GalleryVisual({ g, p }: { g: GalleryItem; p: Project }) {
   const { t } = useLang();
-  const aspect = g.span === "wide" ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[4/3] md:aspect-auto md:h-full md:min-h-[100%]";
-  return (
-    <ScrollScale className={`bg-mist ${aspect}`} style={{ minHeight: g.span === "wide" ? undefined : 260 }} from={0.9} radius={[40, 24]} innerZoom={1.12}>
-      {g.kind === "img" && <SafeImg src={g.src} alt={t(g.alt)} fallback={<BrandWordmark p={p} size="sm" />} />}
-      {g.kind === "wordmark" && <BrandWordmark p={p} size={g.span === "wide" ? "lg" : "sm"} />}
-      {g.kind === "palette" && <BrandPalette p={p} />}
-    </ScrollScale>
-  );
+  if (g.kind === "wordmark") return <BrandWordmark p={p} size={g.wide ? "lg" : "sm"} />;
+  if (g.kind === "palette") return <BrandPalette p={p} />;
+  return <SafeImg src={g.src} alt={t(g.alt)} fallback={<BrandWordmark p={p} size="sm" />} />;
 }

@@ -64,13 +64,13 @@ export const REPLIES: Record<string, BotReply> = {
       fr: "Notre méthode tient en 4 étapes : Découverte (on apprend à te connaître), Stratégie (on fixe le cap), Création (on construit tout le système) et Lancement (on te livre tout et on t'accompagne). Simple, clair, et tu sais toujours où on en est.",
       en: "Our method has 4 steps: Discovery (we get to know you), Strategy (we set the course), Creation (we build the whole system) and Launch (we hand everything over and support you). Simple, clear, and you always know where things stand.",
     },
-    links: [{ label: { fr: "Voir le process", en: "See the process" }, href: "/services/" }],
+    links: [{ label: { fr: "Comment on travaille", en: "How we work" }, href: "/services/#methode" }],
   },
   projects: {
     id: "projects",
     text: {
-      fr: "On a accompagné une fintech, un restaurant, une marque de cosmétiques, un club de foot, un hôtel, une marque de mode et plein d'autres. Mes coups de cœur ? L'étape Rose, une identité de course caritative sur 24h, du maillot au magazine, et le Racing Club Chambéry, une saison d'affiches de match et un media day. Va jeter un œil !",
-      en: "We've worked with a fintech, a restaurant, a cosmetics brand, a football club, a hotel, a fashion label and many more. My favourites? L'étape Rose, an identity for a 24-hour charity race, from jersey to magazine, and Racing Club Chambéry, a season of match posters and a media day. Go take a look!",
+      fr: "Mes coups de cœur ? L'étape Rose, une identité de course caritative sur 24h, du maillot au magazine, et le Racing Club Chambéry, une saison d'affiches de match et un media day. Va jeter un œil !",
+      en: "My favourites? L'étape Rose, an identity for a 24-hour charity race, from jersey to magazine, and Racing Club Chambéry, a season of match posters and a media day. Go take a look!",
     },
     links: [
       P,

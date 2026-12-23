@@ -1,84 +1,68 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { Bookmark, CircleUserRound, Clapperboard, Grid3x3, Heart, House, MessageCircle, Search, Send, SquarePlus } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import type { Chapter, Project, Shot } from "@/lib/projects";
-import { Reveal, SafeImg } from "./ui";
-import { ProgressBar, RevealText } from "./motion";
+import { useCalm } from "./motion";
 import { BrandPalette } from "./ProjectVisuals";
+import { SafeImg } from "./ui";
 
-/** Chapitres d'une étude de cas (affiches, portraits, réseaux sociaux, système graphique). */
-export default function CaseChapters({ p }: { p: Project }) {
-  if (!p.chapters?.length) return null;
+/** Chapitres d'une étude de cas (affiches, portraits, réseaux sociaux, système graphique), de `from` à `to` non compris. */
+export default function CaseChapters({ p, from = 0, to }: { p: Project; from?: number; to?: number }) {
+  return p.chapters?.slice(from, to).map((c) => {
+    if (c.kind === "posters") return <Posters key={c.kind} c={c} />;
+    if (c.kind === "portraits") return <Portraits key={c.kind} c={c} />;
+    if (c.kind === "feed") return <Feed key={c.kind} c={c} p={p} />;
+    return <Details key={c.kind} c={c} p={p} />;
+  });
+}
+
+function Heading({ c, dark = false }: { c: Chapter; dark?: boolean }) {
+  const { t } = useLang();
   return (
     <>
-      {p.chapters.map((c, i) => {
-        if (c.kind === "posters") return <PosterRail key={i} c={c} />;
-        if (c.kind === "portraits") return <Portraits key={i} c={c} />;
-        if (c.kind === "feed") return <Feed key={i} c={c} p={p} />;
-        return <Details key={i} c={c} p={p} />;
-      })}
+      <h2 className="text-title text-balance">{t(c.title)}</h2>
+      <p className={`mt-5 max-w-[34em] text-lead ${dark ? "text-white/70" : "text-graphite"}`}>{t(c.text)}</p>
     </>
   );
 }
 
-function ChapterHeading({ c, dark = false, className = "" }: { c: Chapter; dark?: boolean; className?: string }) {
-  const { t } = useLang();
-  return (
-    <div className={`max-w-2xl ${className}`}>
-      <Reveal>
-        <p className={`mb-4 inline-flex items-center gap-2 text-[14px] font-semibold ${dark ? "text-white/75" : "text-azure"}`}>
-          <span className="size-1.5 rounded-full bg-azure" />
-          {t(c.kicker)}
-        </p>
-      </Reveal>
-      <RevealText text={t(c.title)} className={`text-[clamp(34px,5vw,56px)] font-bold leading-[1.05] tracking-[-0.035em] ${dark ? "text-white" : "text-ink"}`} />
-      <Reveal delay={0.12}>
-        <p className={`mt-4 text-[17px] leading-relaxed md:text-[19px] ${dark ? "text-white/65" : "text-muted"}`}>{t(c.text)}</p>
-      </Reveal>
-    </div>
-  );
-}
+/* ───────────── Affiches ───────────── */
 
-function Caption({ s, dark = false }: { s: Shot; dark?: boolean }) {
+function Posters({ c }: { c: Chapter }) {
   const { t } = useLang();
-  if (!s.caption) return null;
+  const calm = useCalm();
   return (
-    <figcaption className="mt-4 px-1">
-      <p className={`text-[16px] font-semibold tracking-[-0.01em] md:text-[17px] ${dark ? "text-white" : "text-ink"}`}>{t(s.caption)}</p>
-      {s.sub && <p className={`mt-0.5 text-[14px] ${dark ? "text-white/55" : "text-muted"}`}>{t(s.sub)}</p>}
-    </figcaption>
-  );
-}
-
-/* ───────────── Chapitre « affiches » : défilement horizontal sur fond noir ───────────── */
-
-function PosterRail({ c }: { c: Chapter }) {
-  const { t } = useLang();
-  const reduce = useReducedMotion();
-  return (
-    <section data-theme="dark" className="relative bg-ink text-white" aria-label={t(c.title)}>
-      {reduce ? <SwipePosters c={c} desktop /> : <PinnedPosters c={c} />}
-      <SwipePosters c={c} />
+    <section data-theme="dark" className="bg-ink text-white" aria-label={t(c.title)}>
+      <div className="wrap pt-[clamp(96px,12vw,200px)]">
+        <Heading c={c} dark />
+      </div>
+      {!calm && <PinnedPosters c={c} />}
+      {/* Mobile, ou mouvements réduits : la rangée se fait glisser au doigt */}
+      <div className={`no-scrollbar snap-x snap-mandatory scroll-px-5 overflow-x-auto pb-[clamp(96px,12vw,200px)] pt-12 md:scroll-px-[2.8vw] ${calm ? "" : "md:hidden"}`} tabIndex={0} role="group" aria-label={t(c.title)}>
+        <div className="flex w-max gap-3 px-5 md:px-[2.8vw]">
+          {c.items.map((s) => (
+            <Poster key={s.src} s={s} className="w-[78vw] max-w-[420px] snap-start" />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Ordinateur : la section se fige et le défilement vertical fait glisser les affiches. */
+/** Ordinateur : l'écran se fige, et les affiches passent en grand pendant que la page défile. */
 function PinnedPosters({ c }: { c: Chapter }) {
   const section = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const [dist, setDist] = useState(0);
+  const row = useRef<HTMLDivElement>(null);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
-    const measure = () => {
-      if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth));
-    };
+    const measure = () => row.current && setRun(Math.max(0, row.current.scrollWidth - document.documentElement.clientWidth));
     measure();
     const ro = new ResizeObserver(measure);
-    if (track.current) ro.observe(track.current);
+    if (row.current) ro.observe(row.current);
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
@@ -87,129 +71,88 @@ function PinnedPosters({ c }: { c: Chapter }) {
   }, []);
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  const x = useTransform(scrollYProgress, [0, 1], [0, -dist]);
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
+  const x = useTransform(scrollYProgress, (v) => -run * v);
 
   return (
-    <div ref={section} className="relative hidden md:block" style={{ height: `calc(100vh + ${dist}px)` }}>
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pt-[72px]">
-        <div className="container-rb mb-8">
-          <ChapterHeading c={c} dark />
-        </div>
-        <motion.div ref={track} style={{ x, paddingLeft: "max(32px, calc((100vw - 1200px) / 2 + 32px))" }} className="flex w-max items-start gap-6 pr-[8vw]">
-          {c.items.map((s, i) => (
-            <PosterCard key={s.src} s={s} i={i} n={c.items.length} progress={scrollYProgress} />
+    <div ref={section} className="hidden md:block" style={{ height: `calc(100svh + ${run}px)` }}>
+      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14">
+        <motion.div ref={row} style={{ x }} className="flex w-max gap-3 px-[clamp(20px,2.8vw,48px)]">
+          {c.items.map((s) => (
+            <Poster key={s.src} s={s} className="w-[min(58svh,40vw)]" />
           ))}
         </motion.div>
-        <div className="container-rb mt-8">
-          <ProgressBar progress={progress} dark />
-        </div>
       </div>
     </div>
   );
 }
 
-function PosterCard({ s, i, n, progress }: { s: Shot; i: number; n: number; progress: MotionValue<number> }) {
+function Poster({ s, className }: { s: Shot; className: string }) {
   const { t } = useLang();
-  const center = n > 1 ? i / (n - 1) : 0.5;
-  const scale = useTransform(progress, [center - 0.3, center, center + 0.3], [0.92, 1, 0.92]);
   return (
-    <motion.figure style={{ scale, width: "max(220px, min(28vw, 400px, calc((100vh - 470px) * 0.8)))" }} className="shrink-0 origin-bottom">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-white/[0.06] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.7)]">
+    <figure className={`shrink-0 ${className}`}>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-white/[0.06]">
         <SafeImg src={s.src} alt={t(s.alt)} />
       </div>
-      <Caption s={s} dark />
-    </motion.figure>
+      {s.caption && (
+        <figcaption className="mt-4 leading-[1.45]">
+          <span className="block text-body font-medium">{t(s.caption)}</span>
+          {s.sub && <span className="block text-small text-white/65">{t(s.sub)}</span>}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
-/** Mobile (et mouvements réduits) : carrousel natif à glisser, avec aimantation. */
-function SwipePosters({ c, desktop = false }: { c: Chapter; desktop?: boolean }) {
-  const { t, lang } = useLang();
-  return (
-    <div className={`${desktop ? "hidden md:block" : "md:hidden"} py-20`}>
-      <div className="container-rb mb-8">
-        <ChapterHeading c={c} dark />
-      </div>
-      <div
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        style={{ paddingInline: "max(20px, calc((100vw - 1200px) / 2 + 32px))", scrollPaddingInline: "max(20px, calc((100vw - 1200px) / 2 + 32px))" }}
-      >
-        {c.items.map((s) => (
-          <figure key={s.src} className="w-[72vw] max-w-[340px] shrink-0 snap-start">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-white/[0.06]">
-              <SafeImg src={s.src} alt={t(s.alt)} />
-            </div>
-            <Caption s={s} dark />
-          </figure>
-        ))}
-      </div>
-      <p className="container-rb mt-5 text-[13.5px] text-white/45">
-        {lang === "fr" ? `Fais glisser pour voir les ${c.items.length} affiches` : `Swipe to see all ${c.items.length} posters`}
-      </p>
-    </div>
-  );
-}
-
-/* ───────────── Chapitre « portraits » : mosaïque façon iOS ───────────── */
+/* ───────────── Portraits ───────────── */
 
 function Portraits({ c }: { c: Chapter }) {
   const { t } = useLang();
   return (
-    <section className="container-rb py-20 md:py-28">
-      <ChapterHeading c={c} className="mb-10 md:mb-14" />
-      <div className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {c.items.map((s, i) => (
-          <Reveal key={s.src} delay={(i % 4) * 0.05} className={s.big ? "col-span-2 row-span-2" : ""}>
-            <figure className={`group relative overflow-hidden rounded-[22px] bg-mist md:rounded-[26px] ${s.big ? "aspect-[4/5] md:aspect-auto md:h-full" : "aspect-[4/5]"}`}>
-              <SafeImg
-                src={s.src}
-                alt={t(s.alt)}
-                className="transition-transform duration-[900ms] ease-[var(--ease-ios)] group-hover:scale-[1.04]"
-                style={{ objectPosition: s.position || "50% 28%" }}
-              />
-              {s.caption && (
-                <figcaption className="glass absolute bottom-3 left-3 rounded-full px-3 py-1 text-[13px] font-semibold text-ink md:bottom-4 md:left-4 md:px-3.5 md:py-1.5 md:text-[14px]">
-                  {t(s.caption)}
-                </figcaption>
-              )}
-            </figure>
-          </Reveal>
+    <section className="wrap section" aria-label={t(c.title)}>
+      <Heading c={c} />
+      <ul className="mt-[clamp(32px,4vw,72px)] grid grid-flow-dense grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+        {c.items.map((s) => (
+          <li key={s.src} className={`relative overflow-hidden rounded-[18px] bg-[#2a2a2c] md:rounded-[22px] ${s.big ? "col-span-2 row-span-2 aspect-[4/5] md:aspect-auto" : "aspect-[4/5]"}`}>
+            <SafeImg src={s.src} alt={t(s.alt)} position={s.position || "50% 28%"} />
+            {s.caption && (
+              <p className="absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(10,10,10,0.62),transparent)] px-4 pb-3.5 pt-10 text-body font-medium leading-tight text-white md:px-5 md:pb-4" aria-hidden>
+                {t(s.caption)}
+              </p>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-/* ───────────── Chapitre « feed » : mise en situation sur téléphone ───────────── */
+/* ───────────── Mise en situation sur téléphone ───────────── */
 
 function Feed({ c, p }: { c: Chapter; p: Project }) {
-  const post = c.post ?? c.items[0];
+  const { t } = useLang();
   return (
-    <section className="overflow-hidden bg-mist py-20 md:py-28">
-      <div className="container-rb grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
-        <ChapterHeading c={c} />
-        <div className="flex items-start justify-center gap-5 md:gap-6">
-          <Reveal>
-            <Phone>
-              <ProfileScreen c={c} p={p} />
-            </Phone>
-          </Reveal>
-          <Reveal delay={0.12} className="hidden sm:block md:mt-16">
-            <Phone>
-              <PostScreen c={c} s={post} p={p} />
-            </Phone>
-          </Reveal>
+    <section className="overflow-hidden bg-mist" aria-label={t(c.title)}>
+      <div className="wrap section grid items-center gap-x-6 gap-y-16 lg:grid-cols-2">
+        <div>
+          <Heading c={c} />
+        </div>
+        <div className="flex items-start justify-center gap-4 md:gap-7">
+          <Phone>
+            <ProfileScreen c={c} p={p} />
+          </Phone>
+          <Phone className="hidden sm:block sm:mt-20">
+            <PostScreen c={c} s={c.post ?? c.items[0]} p={p} />
+          </Phone>
         </div>
       </div>
     </section>
   );
 }
 
-function Phone({ children }: { children: React.ReactNode }) {
+function Phone({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className="relative w-[min(76vw,272px)] rounded-[46px] bg-[#0b0b0b] p-[10px] shadow-[0_40px_80px_-30px_rgba(10,10,10,0.45)] md:w-[260px] lg:w-[272px]">
-      <div className="relative aspect-[9/19.5] overflow-hidden rounded-[36px] bg-white">
+    <div className={`relative w-[min(78vw,292px)] rounded-[48px] bg-ink p-[10px] ${className}`}>
+      <div className="relative aspect-[9/19.5] overflow-hidden rounded-[38px] bg-white">
         <span aria-hidden className="absolute left-1/2 top-2.5 z-10 h-[22px] w-[76px] -translate-x-1/2 rounded-full bg-black" />
         {children}
       </div>
@@ -222,7 +165,7 @@ function Avatar({ c, p, size }: { c: Chapter; p: Project; size: "sm" | "lg" }) {
     <span className={`relative block shrink-0 overflow-hidden rounded-full ring-1 ring-black/10 ${size === "lg" ? "size-16" : "size-8"}`} style={{ background: p.brand.bg }}>
       {c.avatar && (
         /* eslint-disable-next-line @next/next/no-img-element */
-        <img src={c.avatar} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
+        <img src={c.avatar} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" draggable={false} />
       )}
     </span>
   );
@@ -246,9 +189,9 @@ function ProfileScreen({ c, p }: { c: Chapter; p: Project }) {
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 flex-col items-center gap-2 px-4 pb-3 pt-11">
         <Avatar c={c} p={p} size="lg" />
-        <p className="text-[13.5px] font-semibold text-ink">{p.name}</p>
+        <p className="text-[14px] font-medium">{p.name}</p>
       </div>
-      <div aria-hidden className="flex shrink-0 justify-center border-b border-black/[0.06] pb-2 text-ink">
+      <div aria-hidden className="flex shrink-0 justify-center border-b border-black/[0.06] pb-2">
         <Grid3x3 className="size-[17px]" strokeWidth={1.8} />
       </div>
       <div className="min-h-0 flex-1 overflow-hidden pt-[2px]">
@@ -271,68 +214,64 @@ function PostScreen({ c, s, p }: { c: Chapter; s: Shot; p: Project }) {
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-2.5 px-3.5 pb-3 pt-11">
         <Avatar c={c} p={p} size="sm" />
-        <p className="truncate text-[13px] font-semibold text-ink">{p.name}</p>
+        <p className="truncate text-[13.5px] font-medium">{p.name}</p>
       </div>
       <div className="relative aspect-[4/5] shrink-0 bg-mist">
         <SafeImg src={s.src} alt={t(s.alt)} />
       </div>
-      <div className="flex shrink-0 items-center gap-4 px-3.5 pb-1.5 pt-3 text-ink" aria-hidden>
+      <div className="flex shrink-0 items-center gap-4 px-3.5 pb-1.5 pt-3" aria-hidden>
         <Heart className="size-[22px]" strokeWidth={1.8} />
         <MessageCircle className="size-[22px]" strokeWidth={1.8} />
         <Send className="size-[22px]" strokeWidth={1.8} />
         <Bookmark className="ml-auto size-[22px]" strokeWidth={1.8} />
       </div>
-      {s.caption && <p className="shrink-0 px-3.5 text-[12.5px] leading-snug text-ink">{t(s.caption)}</p>}
+      {s.caption && <p className="shrink-0 px-3.5 text-[13px] leading-snug">{t(s.caption)}</p>}
       <TabBar />
     </div>
   );
 }
 
-/* ───────────── Chapitre « détails » : signatures du système graphique ───────────── */
+/* ───────────── Détails du système graphique ───────────── */
+
+/** Un bandeau très étroit garde des angles presque droits. */
+const isThin = (ratio = "1 / 1") => {
+  const [w, h] = ratio.split("/").map(parseFloat);
+  return w / h > 8;
+};
 
 function Details({ c, p }: { c: Chapter; p: Project }) {
   const { t, lang } = useLang();
   const strips = c.items.filter((s) => !s.big);
   const tall = c.items.find((s) => s.big);
-  const thin = (r?: string) => {
-    const [w, h] = (r || "1 / 1").split("/").map((v) => parseFloat(v));
-    return w / h > 8;
-  };
   return (
-    <section className="container-rb py-20 md:py-28">
-      <ChapterHeading c={c} className="mb-10 md:mb-14" />
-      <div className="grid gap-5 md:grid-cols-3">
-        <div className="flex flex-col gap-5 md:col-span-2">
-          {strips.map((s, i) => (
-            <Reveal key={s.src} delay={i * 0.05}>
-              <figure>
-                <div className={`overflow-hidden bg-mist ${thin(s.ratio) ? "rounded-[8px]" : "rounded-[20px]"}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.src} alt={t(s.alt)} loading="lazy" decoding="async" className="block h-auto w-full" style={{ aspectRatio: s.ratio }} />
-                </div>
-                {s.caption && <figcaption className="mt-2.5 px-1 text-[14px] text-muted">{t(s.caption)}</figcaption>}
-              </figure>
-            </Reveal>
+    <section className="wrap section" aria-label={t(c.title)}>
+      <Heading c={c} />
+      <div className="mt-[clamp(32px,4vw,72px)] grid gap-x-3 gap-y-8 md:grid-cols-3">
+        <div className="flex flex-col gap-8 md:col-span-2">
+          {strips.map((s) => (
+            <figure key={s.src}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.src} alt={t(s.alt)} loading="lazy" decoding="async" draggable={false} className={`block h-auto w-full bg-mist ${isThin(s.ratio) ? "rounded-[6px]" : "rounded-[18px] md:rounded-[22px]"}`} style={{ aspectRatio: s.ratio }} />
+              {s.caption && <figcaption className="mt-3 text-small text-muted">{t(s.caption)}</figcaption>}
+            </figure>
           ))}
         </div>
         {tall && (
-          <Reveal delay={0.08} className="md:h-full">
-            {/* Sur ordinateur, le visuel vertical s'étire sur toute la hauteur de la colonne de détails */}
-            <figure className="flex h-full flex-col">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-mist md:aspect-auto md:min-h-[360px] md:flex-1">
-                <SafeImg src={tall.src} alt={t(tall.alt)} style={{ objectPosition: tall.position || "50% 45%" }} />
-              </div>
-              {tall.caption && <figcaption className="mt-2.5 px-1 text-[14px] text-muted">{t(tall.caption)}</figcaption>}
-            </figure>
-          </Reveal>
+          /* Sur ordinateur, le visuel vertical s'étire sur toute la hauteur de la colonne de détails */
+          <figure className="flex h-full flex-col">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-mist md:aspect-auto md:min-h-[360px] md:flex-1 md:rounded-[22px]">
+              <SafeImg src={tall.src} alt={t(tall.alt)} position={tall.position || "50% 45%"} />
+            </div>
+            {tall.caption && <figcaption className="mt-3 text-small text-muted">{t(tall.caption)}</figcaption>}
+          </figure>
         )}
       </div>
-      <Reveal delay={0.1} className="mt-5">
-        <div className="relative h-28 overflow-hidden rounded-[24px] md:h-32">
+      <figure className="mt-8">
+        <div className="relative h-32 overflow-hidden rounded-[18px] md:h-44 md:rounded-[22px]">
           <BrandPalette p={p} />
         </div>
-        <p className="mt-2.5 px-1 text-[14px] text-muted">{lang === "fr" ? "Palette de la saison" : "Season palette"}</p>
-      </Reveal>
+        <figcaption className="mt-3 text-small text-muted">{lang === "fr" ? "Palette de la saison" : "Season palette"}</figcaption>
+      </figure>
     </section>
   );
 }

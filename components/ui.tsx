@@ -1,117 +1,101 @@
 "use client";
 
 import Link from "next/link";
-import { Children } from "react";
-import { motion, type HTMLMotionProps } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
-import { RevealText, RollText, useMagnetic } from "./motion";
 
-const MotionLink = motion.create(Link);
+/* ───────────── Bouton ───────────── */
 
-const rollify = (children: React.ReactNode) => Children.map(children, (c) => (typeof c === "string" ? <RollText text={c} /> : c));
+const tones = {
+  ink: "bg-ink text-white hover:bg-[#2b2b2d]",
+  white: "bg-white text-ink hover:bg-[#e8ebef]",
+  azure: "bg-azure text-ink hover:bg-[#33abff]",
+  mist: "bg-mist text-ink hover:bg-[#e9ecf1]",
+};
 
 type PillProps = {
   href?: string;
   children: React.ReactNode;
-  variant?: "dark" | "azure" | "light" | "ghost";
-  size?: "md" | "lg";
-  icon?: boolean;
+  tone?: keyof typeof tones;
   className?: string;
   onClick?: () => void;
   type?: "button" | "submit";
   disabled?: boolean;
 };
 
-const variants = {
-  dark: "bg-ink text-white hover:bg-[#262626]",
-  azure: "bg-azure text-white hover:bg-azure-dark shadow-[0_8px_24px_rgba(0,150,255,0.28)]",
-  light: "bg-white text-ink hover:bg-mist shadow-soft",
-  ghost: "bg-mist text-ink hover:bg-[#eceff3]",
-};
-
-export function Pill({ href, children, variant = "dark", size = "md", icon = false, className = "", onClick, type = "button", disabled }: PillProps) {
-  const magnetic = useMagnetic(0.28);
-  const cls = `group inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition-[background-color,box-shadow,scale] duration-300 ease-[var(--ease-ios)] active:scale-[0.97] disabled:opacity-60 ${
-    size === "lg" ? "h-14 px-7 text-[16px]" : "h-12 px-6 text-[15px]"
-  } ${variants[variant]} ${className}`;
-  const content = (
-    <>
-      {rollify(children)}
-      {icon && <ArrowUpRight className="size-[18px] transition-transform duration-500 ease-[var(--ease-ios)] group-hover:rotate-45" strokeWidth={2} />}
-    </>
-  );
+/** Le seul bouton du site. */
+export function Pill({ href, children, tone = "ink", className = "", onClick, type = "button", disabled }: PillProps) {
+  const cls = `inline-flex h-14 select-none items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 text-[16.5px] font-medium tracking-[-0.01em] transition-colors duration-300 disabled:opacity-60 ${tones[tone]} ${className}`;
   if (href) {
     return (
-      <MotionLink href={href} className={cls} onClick={onClick} {...magnetic}>
-        {content}
-      </MotionLink>
+      <Link href={href} className={cls} onClick={onClick}>
+        {children}
+      </Link>
     );
   }
   return (
-    <motion.button type={type} className={cls} onClick={onClick} disabled={disabled} {...magnetic}>
-      {content}
-    </motion.button>
-  );
-}
-
-export function Reveal({ children, delay = 0, className = "", ...rest }: { children: React.ReactNode; delay?: number; className?: string } & HTMLMotionProps<"div">) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ type: "spring", stiffness: 120, damping: 20, mass: 0.9, delay }}
-      className={className}
-      {...rest}
-    >
+    <button type={type} className={cls} onClick={onClick} disabled={disabled}>
       {children}
-    </motion.div>
+    </button>
   );
 }
 
-export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+/** Lien de texte souligné. */
+export function TextLink({ href, children, className = "" }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <p className={`mb-4 inline-flex items-center gap-2 text-[14px] font-semibold text-azure ${className}`}>
-      <span className="size-1.5 rounded-full bg-azure" />
+    <Link href={href} className={`font-medium underline decoration-[1.5px] underline-offset-[0.28em] transition-colors duration-300 hover:text-azure ${className}`}>
       {children}
-    </p>
+    </Link>
   );
 }
 
-export function SectionHeading({ eyebrow, title, sub, className = "", center = false }: { eyebrow?: string; title: string; sub?: string; className?: string; center?: boolean }) {
-  return (
-    <div className={`${center ? "mx-auto text-center" : ""} mb-10 max-w-3xl md:mb-14 ${className}`}>
-      {eyebrow && (
-        <Reveal>
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </Reveal>
-      )}
-      <RevealText text={title} className="text-[clamp(34px,5vw,56px)] font-bold leading-[1.05] tracking-[-0.035em] text-ink" />
-      {sub && (
-        <Reveal delay={0.15}>
-          <p className={`mt-4 text-[17px] leading-relaxed text-muted md:text-[19px] ${center ? "mx-auto" : ""} max-w-2xl`}>{sub}</p>
-        </Reveal>
-      )}
-    </div>
-  );
+/* ───────────── Titres ───────────── */
+
+export function Dot({ className = "", style, ref }: { className?: string; style?: React.CSSProperties; ref?: React.Ref<HTMLSpanElement> }) {
+  return <span ref={ref} aria-hidden className={`dot ${className}`} style={style} />;
 }
 
-export function PageHero({ eyebrow, title, sub, children }: { eyebrow?: string; title: string; sub: string; children?: React.ReactNode }) {
+/** Texte qui se lève mot à mot à l'arrivée sur la page ; le point azur le termine. */
+export function Rise({ text, delay = 0, step = 0.06, dot = true, dotRef }: { text: string; delay?: number; step?: number; dot?: boolean; dotRef?: React.Ref<HTMLSpanElement> }) {
+  const words = text.split(" ");
+  const at = (i: number) => ({ "--d": `${(delay + i * step).toFixed(2)}s` }) as React.CSSProperties;
+  return words.map((w, i) => {
+    const last = i === words.length - 1;
+    const word = (
+      <span className="rise">
+        <span style={at(i)}>{w}</span>
+      </span>
+    );
+    return last && dot ? (
+      <span key={i} className="whitespace-nowrap">
+        {word}
+        <Dot ref={dotRef} className="dot-pop" style={at(i + 5)} />
+      </span>
+    ) : (
+      <span key={i}>
+        {word}
+        {last ? "" : " "}
+      </span>
+    );
+  });
+}
+
+/** Haut des pages intérieures : un grand titre, une phrase, rien d'autre. */
+export function PageTitle({ title, lead, className = "", children }: { title: string; lead?: string; className?: string; children?: React.ReactNode }) {
   return (
-    <section className="container-rb pb-12 pt-36 md:pb-20 md:pt-48">
-      {eyebrow && (
-        <Reveal>
-          <Eyebrow>{eyebrow}</Eyebrow>
-        </Reveal>
+    <section className="wrap pb-[clamp(44px,5vw,88px)] pt-[clamp(128px,14vw,232px)]">
+      <h1 className={`-ml-[0.04em] text-display text-balance ${className}`}>
+        <Rise text={title} delay={0.1} />
+      </h1>
+      {lead && (
+        <p className="appear mt-[clamp(24px,2.6vw,44px)] max-w-[34em] text-lead text-graphite" style={{ "--d": "0.5s" } as React.CSSProperties}>
+          {lead}
+        </p>
       )}
-      <RevealText as="h1" immediate accent text={title} delay={0.1} className="max-w-4xl text-[clamp(48px,9vw,112px)] font-extrabold leading-[0.95] tracking-[-0.05em] text-ink" />
-      <Reveal delay={0.35}>
-        <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-muted md:text-[21px]">{sub}</p>
-        {children}
-      </Reveal>
+      {children}
     </section>
   );
 }
+
+/* ───────────── Images ───────────── */
 
 /** Masque une image déjà en échec avant que React ne prenne la main (dans ce cas, onError ne se déclenche plus). */
 const hideIfBroken = (el: HTMLImageElement | null) => {
@@ -121,10 +105,10 @@ const hideIfBroken = (el: HTMLImageElement | null) => {
   probe.src = el.src;
 };
 
-/** Image avec repli élégant si la source distante ne charge pas. */
-export function SafeImg({ src, alt, className = "", style, fallback, eager = false }: { src: string; alt: string; className?: string; style?: React.CSSProperties; fallback?: React.ReactNode; eager?: boolean }) {
+/** Image qui remplit son cadre, avec un repli si la source distante ne charge pas. */
+export function SafeImg({ src, alt, className = "", position, fallback, eager = false }: { src: string; alt: string; className?: string; position?: string; fallback?: React.ReactNode; eager?: boolean }) {
   return (
-    <span className="absolute inset-0 block">
+    <span className="absolute inset-0 block overflow-hidden">
       {fallback && <span className="absolute inset-0 block">{fallback}</span>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -135,9 +119,9 @@ export function SafeImg({ src, alt, className = "", style, fallback, eager = fal
         decoding="async"
         draggable={false}
         className={`absolute inset-0 h-full w-full object-cover text-transparent ${className}`}
-        style={style}
+        style={position ? { objectPosition: position } : undefined}
         onError={(e) => {
-          (e.currentTarget as HTMLImageElement).style.display = "none";
+          e.currentTarget.style.display = "none";
         }}
       />
     </span>

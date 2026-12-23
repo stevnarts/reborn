@@ -11,41 +11,8 @@ export const CATEGORIES: { id: Category | "all"; label: L }[] = [
   { id: "naming", label: { fr: "Naming", en: "Naming" } },
 ];
 
-export type Sector = "sport" | "mode" | "table" | "hotel" | "tech";
-
-/** Secteurs : filtres de la page Projets et cartes « Nos terrains de jeu » de la page Services. */
-export const SECTORS: { id: Sector; label: L; line: L }[] = [
-  {
-    id: "sport",
-    label: { fr: "Sport", en: "Sport" },
-    line: { fr: "Des couleurs qu'on porte avec fierté, du maillot aux tribunes.", en: "Colours people wear with pride, from the jersey to the stands." },
-  },
-  {
-    id: "mode",
-    label: { fr: "Mode et beauté", en: "Fashion and beauty" },
-    line: { fr: "Un style qu'on reconnaît avant même de lire l'étiquette.", en: "A style you recognise before you even read the label." },
-  },
-  {
-    id: "table",
-    label: { fr: "Restauration et boissons", en: "Food and drinks" },
-    line: { fr: "Un nom qui donne faim, une carte qu'on garde en tête.", en: "A name that makes you hungry, a menu you remember." },
-  },
-  {
-    id: "hotel",
-    label: { fr: "Hôtellerie", en: "Hospitality" },
-    line: { fr: "L'envie de poser ses valises, dès la première image.", en: "The urge to drop your bags, from the very first image." },
-  },
-  {
-    id: "tech",
-    label: { fr: "Tech et mobilité", en: "Tech and mobility" },
-    line: { fr: "Des produits complexes qu'on comprend en un coup d'œil.", en: "Complex products you understand at a glance." },
-  },
-];
-
-export type GalleryItem =
-  | { kind: "img"; src: string; alt: L; span?: "wide" | "tall" }
-  | { kind: "wordmark"; span?: "wide" | "tall" }
-  | { kind: "palette"; span?: "wide" | "tall" };
+/** Visuel de la galerie ; `wide` : il prend deux colonnes sur trois. */
+export type GalleryItem = { wide?: boolean } & ({ kind: "img"; src: string; alt: L } | { kind: "wordmark" } | { kind: "palette" });
 
 /** Visuel d'un chapitre : `caption` et `sub` s'affichent sous l'image (ou en pastille), `ratio` fixe les proportions d'un détail. */
 export type Shot = { src: string; alt: L; caption?: L; sub?: L; big?: boolean; position?: string; ratio?: string };
@@ -56,7 +23,6 @@ export type Shot = { src: string; alt: L; caption?: L; sub?: L; big?: boolean; p
  */
 export type Chapter = {
   kind: "posters" | "portraits" | "feed" | "details";
-  kicker: L;
   title: L;
   text: L;
   items: Shot[];
@@ -72,15 +38,17 @@ export type Project = {
   category: Category;
   year: string;
   yearLabel?: L;
-  /** Secteur utilisé par les filtres de la page Projets et les cartes de la page Services */
-  sectorId: Sector;
   sector: L;
   tagline: L;
-  highlight: L;
   cover: string;
   coverPosition?: string;
-  /** Visuel dévoilé au survol (sinon : le logotype de la marque) */
-  hoverImage?: string;
+  /**
+   * Grand visuel plein écran (accueil et haut de l'étude de cas), si la couverture ne convient pas.
+   * Plusieurs images se placent côte à côte ; sur mobile, seule celle du milieu s'affiche.
+   */
+  wide?: { src: string; position?: string }[];
+  /** Grand visuel clair, sujet à gauche : sur ordinateur, le menu et le texte passent en noir et le texte se place à droite */
+  bright?: boolean;
   brand: { bg: string; fg: string; accent: string; colors: { hex: string; name: L }[] };
   wordmarkStyle?: string;
   scope: L;
@@ -91,9 +59,6 @@ export type Project = {
   gallery: GalleryItem[];
   chapters?: Chapter[];
   note?: L;
-  dark?: boolean;
-  /** Projet plus ancien : il passe de la grille aux archives de la page Projets */
-  archived?: boolean;
 };
 
 const u = (id: string, w = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -106,16 +71,15 @@ export const PROJECTS: Project[] = [
     category: "identity",
     year: "2026",
     yearLabel: { fr: "Projet d'études", en: "Student project" },
-    sectorId: "sport",
     sector: { fr: "Sport & caritatif", en: "Sport & charity" },
     tagline: {
       fr: "Une identité de compétition pour une course caritative de 24h en relais.",
       en: "A race-ready identity for a 24-hour charity relay.",
     },
-    highlight: { fr: "Un système du maillot au magazine", en: "One system, from jersey to magazine" },
     cover: "/projets/etape-rose/hero.jpg",
     coverPosition: "50% 40%",
-    hoverImage: "/projets/etape-rose/maillot.jpg",
+    wide: [{ src: "/projets/etape-rose/doublepage-large.webp", position: "34% 10%" }],
+    bright: true,
     brand: {
       bg: "#1d1a1c",
       fg: "#ffffff",
@@ -166,16 +130,14 @@ export const PROJECTS: Project[] = [
       en: "Concept project created for a final-year school project (LISAA). Partner brands shown on the visuals are a mock-up, not a commission from them.",
     },
     gallery: [
-      { kind: "img", src: "/projets/etape-rose/maillot.jpg", alt: { fr: "Le maillot L'étape Rose 2026 tenu par plusieurs mains", en: "The L'étape Rose 2026 jersey held by several hands" }, span: "wide" },
-      { kind: "img", src: "/projets/etape-rose/kv.jpg", alt: { fr: "Visuel clé L'étape Rose 2026", en: "L'étape Rose 2026 key visual" }, span: "tall" },
-      { kind: "img", src: "/projets/etape-rose/magazine.jpg", alt: { fr: "Magazine A4 L'étape Rose", en: "L'étape Rose A4 magazine" }, span: "wide" },
+      { kind: "img", src: "/projets/etape-rose/magazine.jpg", alt: { fr: "Magazine A4 L'étape Rose", en: "L'étape Rose A4 magazine" }, wide: true },
+      { kind: "img", src: "/projets/etape-rose/kv.jpg", alt: { fr: "Visuel clé L'étape Rose 2026", en: "L'étape Rose 2026 key visual" } },
+      { kind: "img", src: "/projets/etape-rose/maillot.jpg", alt: { fr: "Le maillot L'étape Rose 2026 tenu par plusieurs mains", en: "The L'étape Rose 2026 jersey held by several hands" }, wide: true },
+      { kind: "img", src: "/projets/etape-rose/bannieres.jpg", alt: { fr: "Bannières du village départ", en: "Start village banners" }, wide: true },
       { kind: "img", src: "/projets/etape-rose/drapeau.jpg", alt: { fr: "Cycliste portant un drapeau L'étape Rose", en: "Rider carrying an L'étape Rose flag" } },
-      { kind: "img", src: "/projets/etape-rose/doublepage.jpg", alt: { fr: "Double page du magazine", en: "Magazine spread" }, span: "wide" },
       { kind: "img", src: "/projets/etape-rose/tote.jpg", alt: { fr: "Tote bags des participants", en: "Participant tote bags" } },
-      { kind: "img", src: "/projets/etape-rose/bannieres.jpg", alt: { fr: "Bannières du village départ", en: "Start village banners" }, span: "wide" },
       { kind: "img", src: "/projets/etape-rose/mosaique.jpg", alt: { fr: "Mosaïque pour les réseaux sociaux", en: "Social media grid" } },
     ],
-    dark: true,
   },
   {
     slug: "racing-club-chambery",
@@ -183,15 +145,17 @@ export const PROJECTS: Project[] = [
     category: "art",
     year: "2026",
     yearLabel: { fr: "Saisons 25/26 et 26/27", en: "2025/26 & 2026/27 seasons" },
-    sectorId: "sport",
     sector: { fr: "Sport · Football amateur", en: "Sport · Grassroots football" },
     tagline: {
       fr: "Une identité à faire vivre chaque week-end : affiches de match, résultats et media day pour un club de Régional 2.",
       en: "An identity to bring to life every weekend: match posters, results and a media day for a Régional 2 football club.",
     },
-    highlight: { fr: "Une saison d'affiches et un media day", en: "A season of posters and a media day" },
     cover: "/projets/racing-club-chambery/cover.jpg",
-    hoverImage: "/projets/racing-club-chambery/survol.jpg",
+    wide: [
+      { src: "/projets/racing-club-chambery/hynsa.jpg", position: "50% 22%" },
+      { src: "/projets/racing-club-chambery/corentin-jaune.jpg", position: "50% 22%" },
+      { src: "/projets/racing-club-chambery/neil.jpg", position: "50% 22%" },
+    ],
     brand: {
       bg: "#0F2A1B",
       fg: "#ECE3D5",
@@ -244,7 +208,6 @@ export const PROJECTS: Project[] = [
     chapters: [
       {
         kind: "posters",
-        kicker: { fr: "Chapitre I", en: "Chapter I" },
         title: { fr: "Les affiches de match", en: "Match posters" },
         text: {
           fr: "Dix affiches, du championnat aux coupes. Chaque compétition a son univers, et la saison 2026/27 a sa série Gameday : titrage gothique, papier crème, noir et or.",
@@ -315,7 +278,6 @@ export const PROJECTS: Project[] = [
       },
       {
         kind: "portraits",
-        kicker: { fr: "Chapitre II", en: "Chapter II" },
         title: { fr: "Le media day", en: "The media day" },
         text: {
           fr: "Un shooting studio en début de saison avec tout l'effectif : 912 photos, la matière première de toute la saison. Chacun joue avec l'objectif.",
@@ -340,7 +302,6 @@ export const PROJECTS: Project[] = [
       },
       {
         kind: "feed",
-        kicker: { fr: "Diffusion", en: "Distribution" },
         avatar: "/projets/racing-club-chambery/avatar.jpg",
         title: { fr: "Pensées pour le feed", en: "Designed for the feed" },
         text: {
@@ -366,7 +327,6 @@ export const PROJECTS: Project[] = [
       },
       {
         kind: "details",
-        kicker: { fr: "Système graphique", en: "Graphic system" },
         title: { fr: "Les signatures", en: "Signature elements" },
         text: {
           fr: "Un titrage gothique, un bandeau « Fierté et Honneur » et le blason pomme de pin reviennent d'une affiche à l'autre : c'est le fil qui relie toute la saison.",
@@ -387,10 +347,8 @@ export const PROJECTS: Project[] = [
     name: "Orbe",
     category: "identity",
     year: "2025",
-    sectorId: "tech",
     sector: { fr: "Startup tech · Fintech", en: "Tech startup · Fintech" },
     tagline: { fr: "Une néobanque pour les indépendants, enfin lisible.", en: "A neobank for freelancers, finally legible." },
-    highlight: { fr: "+38 % d'inscriptions en 3 mois", en: "+38% sign-ups in 3 months" },
     cover: u("photo-1563013544-824ae1b704d3"),
     brand: {
       bg: "#0B1B3A",
@@ -423,9 +381,9 @@ export const PROJECTS: Project[] = [
       { value: "x2", label: { fr: "taux de conversion du site", en: "website conversion rate" } },
     ],
     gallery: [
-      { kind: "wordmark", span: "wide" },
+      { kind: "wordmark", wide: true },
       { kind: "palette" },
-      { kind: "img", src: u("photo-1551288049-bebda4e38f71"), alt: { fr: "Tableau de bord de l'application", en: "App dashboard" }, span: "wide" },
+      { kind: "img", src: u("photo-1551288049-bebda4e38f71"), alt: { fr: "Tableau de bord de l'application", en: "App dashboard" }, wide: true },
       { kind: "img", src: u("photo-1563013544-824ae1b704d3"), alt: { fr: "Paiement par carte", en: "Card payment" } },
     ],
   },
@@ -434,11 +392,8 @@ export const PROJECTS: Project[] = [
     name: "Maison Ardoise",
     category: "naming",
     year: "2024",
-    sectorId: "table",
-    archived: true,
     sector: { fr: "Restaurant · Bistronomie", en: "Restaurant · Bistronomy" },
     tagline: { fr: "Un nom et une identité pour une table de quartier exigeante.", en: "A name and identity for a demanding neighbourhood table." },
-    highlight: { fr: "Complet 6 semaines après l'ouverture", en: "Fully booked 6 weeks after opening" },
     cover: u("photo-1517248135467-4c7edcad34c4"),
     brand: {
       bg: "#2B2E33",
@@ -471,10 +426,10 @@ export const PROJECTS: Project[] = [
       { value: "4,7/5", label: { fr: "note moyenne en ligne", en: "average online rating" } },
     ],
     gallery: [
-      { kind: "img", src: u("photo-1414235077428-338989a2e8c0"), alt: { fr: "Assiette dressée", en: "Plated dish" }, span: "wide" },
+      { kind: "img", src: u("photo-1414235077428-338989a2e8c0"), alt: { fr: "Assiette dressée", en: "Plated dish" }, wide: true },
       { kind: "wordmark" },
       { kind: "palette" },
-      { kind: "img", src: u("photo-1517248135467-4c7edcad34c4"), alt: { fr: "Salle du restaurant", en: "Restaurant dining room" }, span: "wide" },
+      { kind: "img", src: u("photo-1517248135467-4c7edcad34c4"), alt: { fr: "Salle du restaurant", en: "Restaurant dining room" }, wide: true },
     ],
   },
   {
@@ -482,10 +437,8 @@ export const PROJECTS: Project[] = [
     name: "Lueur",
     category: "strategy",
     year: "2025",
-    sectorId: "mode",
     sector: { fr: "Cosmétiques · Soin", en: "Cosmetics · Skincare" },
     tagline: { fr: "Repositionner une marque de soin clean sur le premium.", en: "Repositioning a clean skincare brand as premium." },
-    highlight: { fr: "Référencée dans 40 points de vente premium", en: "Listed in 40 premium retailers" },
     cover: u("photo-1556228578-8c89e6adf883"),
     brand: {
       bg: "#F4E9E1",
@@ -518,9 +471,9 @@ export const PROJECTS: Project[] = [
       { value: "-62 %", label: { fr: "de références", en: "product references" } },
     ],
     gallery: [
-      { kind: "palette", span: "wide" },
+      { kind: "palette", wide: true },
       { kind: "wordmark" },
-      { kind: "img", src: u("photo-1556228578-8c89e6adf883"), alt: { fr: "Flacons de soin", en: "Skincare bottles" }, span: "wide" },
+      { kind: "img", src: u("photo-1556228578-8c89e6adf883"), alt: { fr: "Flacons de soin", en: "Skincare bottles" }, wide: true },
     ],
   },
   {
@@ -528,10 +481,8 @@ export const PROJECTS: Project[] = [
     name: "Hôtel Céleste",
     category: "digital",
     year: "2025",
-    sectorId: "hotel",
     sector: { fr: "Hôtellerie · Boutique-hôtel", en: "Hospitality · Boutique hotel" },
     tagline: { fr: "Un site qui donne envie de réserver en direct.", en: "A website that makes guests book direct." },
-    highlight: { fr: "+45 % de réservations directes", en: "+45% direct bookings" },
     cover: u("photo-1566073771259-6a8506099945"),
     brand: {
       bg: "#E9EEF3",
@@ -564,10 +515,10 @@ export const PROJECTS: Project[] = [
       { value: "-30 %", label: { fr: "de commissions versées", en: "commissions paid" } },
     ],
     gallery: [
-      { kind: "img", src: u("photo-1566073771259-6a8506099945"), alt: { fr: "Piscine de l'hôtel", en: "Hotel pool" }, span: "wide" },
+      { kind: "img", src: u("photo-1566073771259-6a8506099945"), alt: { fr: "Piscine de l'hôtel", en: "Hotel pool" }, wide: true },
       { kind: "img", src: u("photo-1582719478250-c89cae4dc85b"), alt: { fr: "Chambre de l'hôtel", en: "Hotel room" } },
       { kind: "wordmark" },
-      { kind: "palette", span: "wide" },
+      { kind: "palette", wide: true },
     ],
   },
   {
@@ -575,11 +526,8 @@ export const PROJECTS: Project[] = [
     name: "Atelier Nomade",
     category: "strategy",
     year: "2023",
-    sectorId: "mode",
-    archived: true,
     sector: { fr: "Mode · Prêt-à-porter", en: "Fashion · Ready-to-wear" },
     tagline: { fr: "Une marque de mode responsable qui assume son style.", en: "A responsible fashion brand that owns its style." },
-    highlight: { fr: "Lancement à l'international", en: "International launch" },
     cover: u("photo-1441986300917-64674bd600d8"),
     brand: {
       bg: "#EFE8DD",
@@ -612,10 +560,10 @@ export const PROJECTS: Project[] = [
       { value: "2,1 M", label: { fr: "de vues pour la campagne", en: "campaign views" } },
     ],
     gallery: [
-      { kind: "img", src: u("photo-1490481651871-ab68de25d43d"), alt: { fr: "Portant de vêtements", en: "Clothing rack" }, span: "wide" },
+      { kind: "img", src: u("photo-1490481651871-ab68de25d43d"), alt: { fr: "Portant de vêtements", en: "Clothing rack" }, wide: true },
       { kind: "wordmark" },
       { kind: "img", src: u("photo-1441986300917-64674bd600d8"), alt: { fr: "Boutique", en: "Store" } },
-      { kind: "palette", span: "wide" },
+      { kind: "palette", wide: true },
     ],
   },
   {
@@ -623,11 +571,8 @@ export const PROJECTS: Project[] = [
     name: "Kōen",
     category: "naming",
     year: "2024",
-    sectorId: "table",
-    archived: true,
     sector: { fr: "Boissons · Thé premium", en: "Beverages · Premium tea" },
     tagline: { fr: "Nommer une gamme de thés japonais pour l'Europe.", en: "Naming a Japanese tea range for Europe." },
-    highlight: { fr: "Nom déposé dans 12 pays", en: "Name registered in 12 countries" },
     cover: u("photo-1544787219-7f47ccb76574"),
     brand: {
       bg: "#DCE5D3",
@@ -660,9 +605,9 @@ export const PROJECTS: Project[] = [
       { value: "92 %", label: { fr: "de mémorisation en test", en: "recall in testing" } },
     ],
     gallery: [
-      { kind: "wordmark", span: "wide" },
+      { kind: "wordmark", wide: true },
       { kind: "img", src: u("photo-1544787219-7f47ccb76574"), alt: { fr: "Tasse de thé", en: "Cup of tea" } },
-      { kind: "palette", span: "wide" },
+      { kind: "palette", wide: true },
     ],
   },
   {
@@ -670,10 +615,8 @@ export const PROJECTS: Project[] = [
     name: "Volta",
     category: "digital",
     year: "2025",
-    sectorId: "tech",
     sector: { fr: "Mobilité · Vélo électrique", en: "Mobility · E-bike" },
     tagline: { fr: "L'app et le site d'une marque de vélos électriques urbains.", en: "App and website for an urban e-bike brand." },
-    highlight: { fr: "50 000 téléchargements", en: "50,000 downloads" },
     cover: u("photo-1485965120184-e220f721d03e"),
     brand: {
       bg: "#111111",
@@ -706,13 +649,16 @@ export const PROJECTS: Project[] = [
       { value: "4,7/5", label: { fr: "note sur les stores", en: "app store rating" } },
     ],
     gallery: [
-      { kind: "img", src: u("photo-1485965120184-e220f721d03e"), alt: { fr: "Vélo en ville", en: "Bike in the city" }, span: "wide" },
+      { kind: "img", src: u("photo-1485965120184-e220f721d03e"), alt: { fr: "Vélo en ville", en: "Bike in the city" }, wide: true },
       { kind: "wordmark" },
-      { kind: "palette", span: "wide" },
+      { kind: "palette", wide: true },
     ],
   },
 ];
 
-export const FEATURED = ["etape-rose", "racing-club-chambery", "maison-ardoise"];
+/** Projets empilés sur l'accueil, dans l'ordre : pour l'instant, seulement les deux vrais projets */
+export const FEATURED = ["etape-rose", "racing-club-chambery"];
 
 export const getProject = (slug: string) => PROJECTS.find((p) => p.slug === slug);
+
+export const categoryLabel = (p: Project) => CATEGORIES.find((c) => c.id === p.category)!.label;

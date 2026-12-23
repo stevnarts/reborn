@@ -1,17 +1,56 @@
 @import "tailwindcss";
 
+/* Écran en largeur : les grands visuels ont la place de recevoir le texte à côté du sujet */
+@custom-variant wide (@media (min-aspect-ratio: 5/4));
+/* Téléphone couché */
+@custom-variant short (@media (max-height: 480px));
+
 @theme {
   --color-azure: #0096ff;
-  --color-azure-dark: #0080db;
   --color-ink: #0a0a0a;
   --color-mist: #f5f7fa;
   --color-graphite: #3a3a3c;
   --color-muted: #6e6e73;
-  --color-line: #e5e7eb;
+  --color-faint: #8a8f98;
+  --color-line: #e3e6ea;
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --shadow-soft: 0 1px 2px rgba(10, 10, 10, 0.04), 0 8px 24px rgba(10, 10, 10, 0.06);
-  --shadow-lift: 0 2px 4px rgba(10, 10, 10, 0.04), 0 18px 40px rgba(10, 10, 10, 0.1);
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Échelle typographique : trois tailles de titre, trois tailles de texte */
+  --text-display: clamp(46px, 8.4vw, 156px);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.055em;
+  --text-display--font-weight: 500;
+  --text-title: clamp(36px, 5.2vw, 92px);
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.048em;
+  --text-title--font-weight: 500;
+  --text-statement: clamp(28px, 3.9vw, 68px);
+  --text-statement--line-height: 1.14;
+  --text-statement--letter-spacing: -0.038em;
+  --text-statement--font-weight: 500;
+  --text-heading: clamp(23px, 2vw, 34px);
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.028em;
+  --text-heading--font-weight: 500;
+  --text-lead: clamp(18px, 1.45vw, 23px);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.012em;
+  --text-body: 17px;
+  --text-body--line-height: 1.6;
+  --text-small: 15px;
+  --text-small--line-height: 1.5;
+}
+
+/* Largeur de page et respiration entre les sections, communes à tout le site */
+@utility wrap {
+  width: 100%;
+  max-width: 2200px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 2.8vw, 48px);
+}
+@utility section {
+  padding-block: clamp(96px, 12vw, 200px);
 }
 
 html {
@@ -32,32 +71,14 @@ body {
   color: #fff;
 }
 
-:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-azure) 55%, transparent);
-  outline-offset: 3px;
-  border-radius: 12px;
-}
-
-/* Preloader : affiché seulement au premier chargement de la session */
-html.rb-seen #rb-preloader {
-  display: none;
-}
-
-.glass {
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-}
-
-.container-rb {
-  width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: max(20px, env(safe-area-inset-left));
-}
-@media (min-width: 768px) {
-  .container-rb {
-    padding-inline: 32px;
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-azure);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  [data-theme="azure"] :focus-visible {
+    outline-color: var(--color-ink);
   }
 }
 
@@ -68,50 +89,79 @@ html.rb-seen #rb-preloader {
   scrollbar-width: none;
 }
 
-@keyframes rb-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-marquee {
-  animation: rb-marquee 40s linear infinite;
-}
+/* ───────── Arrivée sur une page : le titre se lève, puis le reste apparaît ───────── */
 
-@keyframes rb-blob {
-  0%,
-  100% {
-    border-radius: 47% 53% 45% 55% / 52% 44% 56% 48%;
-    transform: rotate(0deg) scale(1);
-  }
-  50% {
-    border-radius: 55% 45% 52% 48% / 45% 55% 45% 55%;
-    transform: rotate(8deg) scale(1.03);
-  }
-}
-
-@keyframes rb-fill {
+@keyframes rb-rise {
   from {
-    transform: scaleX(0);
+    transform: translateY(125%);
   }
-  to {
-    transform: scaleX(1);
+}
+@keyframes rb-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rb-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+@keyframes rb-pop {
+  from {
+    transform: scale(0);
   }
 }
 
-@keyframes rb-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(0, 150, 255, 0.45);
-  }
-  70% {
-    box-shadow: 0 0 0 16px rgba(0, 150, 255, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(0, 150, 255, 0);
-  }
+.page {
+  animation: rb-appear 0.5s ease backwards;
 }
-.animate-rb-pulse {
-  animation: rb-pulse 2.4s ease-out infinite;
+/* Chaque mot monte derrière un masque ; la marge basse laisse passer les jambages */
+.rise {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.12em 0.06em 0.2em;
+  margin: -0.12em -0.06em -0.2em;
 }
+.rise > span {
+  display: inline-block;
+  animation: rb-rise 1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: var(--d, 0s);
+}
+.appear {
+  animation: rb-appear 0.9s ease backwards;
+  animation-delay: var(--d, 0s);
+}
+.settle {
+  animation: rb-settle 2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+/* Point azur de « reborn. » : il termine le titre de chaque page */
+.dot {
+  display: inline-block;
+  width: 0.185em;
+  height: 0.185em;
+  margin-left: 0.055em;
+  border-radius: 50%;
+  background: var(--color-azure);
+}
+.dot-pop {
+  animation: rb-pop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  animation-delay: var(--d, 0s);
+}
+
+/* ───────── Mots qui s'allument au défilement ───────── */
+
+/* --p avance de 0 à 1 avec la page, --i est la place du mot dans la phrase */
+.light > * {
+  opacity: clamp(var(--dim, 0.16), (var(--p) * 1.14 - var(--i)) * 7 + var(--dim, 0.16), 1);
+}
+/* Au clavier, le lien visé est toujours allumé */
+.light > :focus-within {
+  opacity: 1;
+}
+
+/* ───────── Bot ───────── */
 
 @keyframes rb-dot {
   0%,
@@ -131,20 +181,11 @@ html.rb-seen #rb-preloader {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-#rb-site {
-  transition:
-    opacity 0.7s var(--ease-ios),
-    transform 0.7s var(--ease-ios);
-}
-html:not(.rb-seen):not(.rb-ready) #rb-site {
-  opacity: 0;
-  transform: translateY(18px);
 }
 
 /* Lenis (défilement fluide) */
@@ -160,45 +201,4 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: clip;
-}
-
-/* Texte qui roule au survol */
-.roll-char {
-  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
-}
-@media (hover: hover) {
-  .group:hover .roll-char,
-  .roll:hover .roll-char {
-    transform: translateY(-100%);
-  }
-}
-.group:focus-visible .roll-char {
-  transform: translateY(-100%);
-}
-/* Écrans tactiles : pas de survol, on affiche le texte simple, qui peut passer à la ligne */
-@media (hover: none) {
-  .roll > [aria-hidden] {
-    display: none;
-  }
-  .roll > .sr-only {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    clip-path: none;
-    white-space: inherit;
-  }
-}
-
-/* Curseur personnalisé : la bulle remplace la flèche sur les zones marquées */
-html.has-cursor [data-cursor],
-html.has-cursor [data-cursor] * {
-  cursor: none;
-}
-
-/* Page Projets : pendant que le point choisit, les cartes laissent passer la souris */
-[data-playing] [data-work] {
-  pointer-events: none;
 }

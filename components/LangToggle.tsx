@@ -1,35 +1,35 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useLang, type Lang } from "@/lib/i18n";
 
-export default function LangToggle({ className = "", tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
+const LANGS: { id: Lang; name: string }[] = [
+  { id: "fr", name: "Français" },
+  { id: "en", name: "English" },
+];
+
+/** Bascule FR / EN façon iOS. */
+export default function LangToggle({ className = "", tone = "light" }: { className?: string; tone?: "light" | "dark" | "azure" }) {
   const { lang, setLang } = useLang();
-  const opts: Lang[] = ["fr", "en"];
   return (
     <div
       role="radiogroup"
       aria-label={lang === "fr" ? "Langue du site" : "Site language"}
-      className={`relative flex h-9 w-[84px] shrink-0 items-center rounded-full p-[3px] transition-colors duration-500 ${tone === "dark" ? "bg-white/15" : "bg-[#e9e9ee]"} ${className}`}
+      className={`relative flex h-11 w-[96px] shrink-0 items-center rounded-full p-1 transition-colors duration-300 ${tone === "dark" ? "bg-white/20" : "bg-black/[0.08]"} ${className}`}
     >
-      {opts.map((o) => (
+      <span
+        aria-hidden
+        className={`absolute inset-y-1 left-1 w-11 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.14)] transition-transform duration-300 ease-[var(--ease-ios)] ${lang === "en" ? "translate-x-full" : ""}`}
+      />
+      {LANGS.map((l) => (
         <button
-          key={o}
+          key={l.id}
           role="radio"
-          aria-checked={lang === o}
-          onClick={() => setLang(o)}
-          className={`relative z-10 flex h-full flex-1 items-center justify-center rounded-full text-[12.5px] font-semibold uppercase tracking-wide transition-colors duration-300 ${
-            lang === o ? "text-ink" : tone === "dark" ? "text-white/70 hover:text-white" : "text-muted hover:text-ink"
-          }`}
+          aria-checked={lang === l.id}
+          aria-label={l.name}
+          onClick={() => setLang(l.id)}
+          className={`relative h-full flex-1 rounded-full text-[13.5px] font-medium transition-colors duration-300 ${lang === l.id || tone !== "dark" ? "text-ink" : "text-white"}`}
         >
-          {lang === o && (
-            <motion.span
-              layoutId="lang-knob"
-              className="absolute inset-0 -z-10 rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.12),0_1px_1px_rgba(0,0,0,0.04)]"
-              transition={{ type: "spring", stiffness: 500, damping: 32 }}
-            />
-          )}
-          {o}
+          {l.id.toUpperCase()}
         </button>
       ))}
     </div>

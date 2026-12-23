@@ -4,129 +4,154 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useLang } from "@/lib/i18n";
-import { NAV, CTA_LABEL } from "@/lib/content";
+import { CONTACT, CTA_LABEL, NAV } from "@/lib/content";
+import { getProject } from "@/lib/projects";
 import LangToggle from "./LangToggle";
-import { RollText, useMagnetic } from "./motion";
+import { Pill } from "./ui";
 
-export function Logo({ className = "" }: { className?: string }) {
+/** Fond sur lequel le menu est posé : page blanche, image ou section sombre, aplat azur. */
+type Tone = "light" | "dark" | "azure";
+
+const bars: Record<Tone, string> = {
+  light: "bg-white/85",
+  dark: "bg-ink/75",
+  azure: "bg-azure/85",
+};
+
+export function Logo({ tone = "light", className = "" }: { tone?: Tone; className?: string }) {
   return (
-    <span className={`text-[22px] font-extrabold tracking-[-0.045em] ${className}`}>
-      reborn<span className="text-azure">.</span>
+    <span className={`text-[24px] font-extrabold tracking-[-0.045em] ${className}`}>
+      reborn<span className={`transition-colors duration-300 ${tone === "azure" ? "text-white" : "text-azure"}`}>.</span>
     </span>
   );
 }
 
-const MotionLink = motion.create(Link);
+/**
+ * Section qui passe sous le menu : la première qui porte un attribut data-theme, sinon la page blanche.
+ * `data-still` signale une image figée sous le menu : rien n'y défile, le menu se passe de fond.
+ */
+const lookUnder = (): { tone: Tone; still: boolean } => {
+  const under = document.elementsFromPoint(window.innerWidth / 2, 34).find((el) => !el.closest("[data-chrome]"));
+  const section = under?.closest<HTMLElement>("[data-theme]");
+  return { tone: (section?.dataset.theme as Tone | undefined) ?? "light", still: section?.dataset.still !== undefined };
+};
 
+/** Fond du menu à l'arrivée sur une page, avant tout défilement : une photo sur l'accueil et les études de cas. */
+const toneAtTop = (path: string): Tone => {
+  const slug = path.match(/^\/projets\/([^/]+)/)?.[1];
+  if (slug) return getProject(slug)?.bright ? "light" : "dark";
+  return path === "/" ? "dark" : "light";
+};
+
+/**
+ * Menu : il s'efface quand on descend, pour laisser l'écran aux images, et revient dès qu'on remonte.
+ */
 export default function Header() {
   const { t, lang } = useLang();
-  const magnetic = useMagnetic(0.25);
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [darkZone, setDark] = useState(false);
+  const [bare, setBare] = useState(true);
+  const [away, setAway] = useState(false);
+  const [under, setUnder] = useState<Tone>(toneAtTop(pathname));
+  const fr = lang === "fr";
 
-  // Le header passe en sombre quand il survole une section sombre (manifeste, footer).
   useEffect(() => {
     let raf = 0;
+    let last = window.scrollY;
     const check = () => {
       raf = 0;
-      setScrolled(window.scrollY > 8);
-      const header = document.querySelector("header");
-      const under = document.elementsFromPoint(window.innerWidth / 2, 36).find((el) => !header?.contains(el));
-      const zone = under?.closest<HTMLElement>("[data-theme='dark']");
-      let d = false;
-      if (zone) {
-        const m = getComputedStyle(zone).backgroundColor.match(/[\d.]+/g);
-        if (m) {
-          const [r, g, b, a = "1"] = m.map(Number) as unknown as [number, number, number, number?];
-          d = Number(a) > 0.5 && (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.35;
-        }
-      }
-      setDark(d);
+      const y = window.scrollY;
+      const { tone, still } = lookUnder();
+      setUnder(tone);
+      setBare(still || y < 12);
+      // Quelques pixels de marge : un doigt qui tremble ne fait pas clignoter le menu
+      if (y < 120) setAway(false);
+      else if (Math.abs(y - last) > 6) setAway(y > last);
+      if (y < 120 || Math.abs(y - last) > 6) last = y;
     };
-    const onScroll = () => {
+    const ask = () => {
       if (!raf) raf = requestAnimationFrame(check);
     };
     check();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
     };
   }, [pathname]);
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    setOpen(false);
+    setAway(false);
+  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onWide = () => wide.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", onWide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", onWide);
+    };
   }, [open]);
 
-  const dark = darkZone && !open;
+  const tone: Tone = open ? "light" : under;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href.replace(/\/$/, "")));
 
   return (
-    <>
-      <a href="#page" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
-        {lang === "fr" ? "Aller au contenu" : "Skip to content"}
+    <div data-chrome>
+      <a href="#page" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">
+        {fr ? "Aller au contenu" : "Skip to content"}
       </a>
       <header
-        data-dark={dark || undefined}
-        className={`glass fixed inset-x-0 top-0 z-50 border-b transition-[border-color,box-shadow,background-color,color] duration-500 ${
-          dark ? "!bg-[rgba(10,10,10,0.6)] text-white" : "text-ink"
-        } ${dark ? "border-white/10" : scrolled ? "border-black/[0.06] shadow-[0_1px_0_rgba(0,0,0,0.02)]" : "border-transparent"}`}
+        className={`fixed inset-x-0 top-0 z-50 transition-[transform,color] duration-500 ease-[var(--ease-ios)] focus-within:translate-y-0 ${away && !open ? "-translate-y-full" : ""} ${tone === "dark" ? "text-white" : "text-ink"}`}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        <div className="container-rb flex h-16 items-center justify-between gap-4 md:h-[72px]">
-          <Link href="/" aria-label="Reborn, accueil" className="shrink-0">
-            <Logo />
+        <div aria-hidden className={`absolute inset-0 backdrop-blur-xl backdrop-saturate-150 transition-[opacity,background-color] duration-300 ${bars[tone]} ${bare && !open ? "opacity-0" : ""}`} />
+        <div className="wrap relative flex h-16 items-center justify-between gap-4 md:h-[76px]">
+          <Link href="/" aria-label={fr ? "Reborn, accueil" : "Reborn, home"} className="shrink-0 lg:flex-1">
+            <Logo tone={tone} />
           </Link>
 
-          <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={`group relative rounded-full px-4 py-2 text-[15px] font-semibold transition-colors duration-300 ${
-                  isActive(item.href) ? (dark ? "text-white" : "text-ink") : dark ? "text-white/60 hover:text-white" : "text-muted hover:text-ink"
-                }`}
-              >
-                {isActive(item.href) && (
-                  <motion.span
-                    layoutId="nav-active"
-                    className={`absolute inset-0 -z-10 rounded-full transition-colors duration-500 ${dark ? "bg-white/[0.12]" : "bg-black/[0.05]"}`}
-                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+          <nav aria-label={fr ? "Navigation principale" : "Main navigation"} className="hidden items-center gap-9 lg:flex">
+            {NAV.map((item) => {
+              const on = isActive(item.href);
+              return (
+                <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className="group relative py-3 text-[15.5px] font-medium tracking-[-0.01em]">
+                  {t(item.label)}
+                  <span
+                    aria-hidden
+                    className={`absolute bottom-0.5 left-1/2 size-[5px] -translate-x-1/2 rounded-full transition-[transform,background-color] duration-300 ${tone === "azure" ? "bg-white" : "bg-azure"} ${on ? "scale-100" : "scale-0 group-hover:scale-100"}`}
                   />
-                )}
-                <RollText text={t(item.label)} />
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <LangToggle className="hidden sm:flex" tone={dark ? "dark" : "light"} />
-            <MotionLink
+          <div className="flex items-center justify-end gap-3 lg:flex-1">
+            <LangToggle className="hidden sm:flex" tone={tone} />
+            <Link
               href="/demarrer-un-projet/"
-              {...magnetic}
-              className={`group hidden h-10 items-center gap-1.5 rounded-full px-5 text-[14.5px] font-semibold transition-[background-color,color,scale] duration-300 hover:bg-azure hover:text-white active:scale-95 md:inline-flex ${
-                dark ? "bg-white text-ink" : "bg-ink text-white"
-              }`}
+              className={`hidden h-11 items-center whitespace-nowrap rounded-full px-5 text-[15px] font-medium tracking-[-0.01em] transition-colors duration-300 md:inline-flex ${tone === "dark" ? "bg-white text-ink hover:bg-[#e8ebef]" : "bg-ink text-white hover:bg-[#2b2b2d]"}`}
             >
-              <RollText text={t(CTA_LABEL)} />
-            </MotionLink>
+              {t(CTA_LABEL)}
+            </Link>
             <button
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
               aria-controls="menu-mobile"
-              aria-label={open ? (lang === "fr" ? "Fermer le menu" : "Close menu") : lang === "fr" ? "Ouvrir le menu" : "Open menu"}
-              className={`grid size-10 place-items-center rounded-full transition active:scale-90 lg:hidden ${dark ? "bg-white/[0.12] text-white" : "bg-black/[0.05] text-ink"}`}
+              aria-label={open ? (fr ? "Fermer le menu" : "Close menu") : fr ? "Ouvrir le menu" : "Open menu"}
+              className="-mr-2.5 grid size-11 place-items-center rounded-full lg:hidden"
             >
-              {open ? <X className="size-5" strokeWidth={1.8} /> : <Menu className="size-5" strokeWidth={1.8} />}
+              {open ? <X className="size-6" strokeWidth={1.8} /> : <Menu className="size-6" strokeWidth={1.8} />}
             </button>
           </div>
         </div>
@@ -137,35 +162,44 @@ export default function Header() {
           <motion.div
             id="menu-mobile"
             data-lenis-prevent
-            className="fixed inset-0 z-40 bg-white/85 backdrop-blur-2xl lg:hidden"
+            className="fixed inset-0 z-[45] overflow-y-auto bg-white lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <nav aria-label="Menu mobile" className="container-rb flex h-full flex-col pb-10 pt-28">
-              <ul className="flex flex-col gap-1">
-                {[...NAV, { href: "/demarrer-un-projet/", label: CTA_LABEL }].map((item, i) => (
-                  <motion.li key={item.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, type: "spring", stiffness: 260, damping: 24 }}>
-                    <Link
-                      href={item.href}
-                      aria-current={isActive(item.href) ? "page" : undefined}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3.5 text-[32px] font-bold tracking-[-0.03em] transition active:bg-mist ${isActive(item.href) ? "text-azure" : "text-ink"}`}
-                    >
-                      {t(item.label)}
-                      <ArrowUpRight className="size-6 text-muted" strokeWidth={1.6} />
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
-              <div className="mt-auto flex items-center justify-between rounded-3xl bg-mist p-4">
-                <span className="text-[15px] font-semibold">{lang === "fr" ? "Langue" : "Language"}</span>
-                <LangToggle />
+            <div className="wrap flex min-h-full flex-col justify-between gap-12 pb-[max(20px,env(safe-area-inset-bottom))] pt-[112px]">
+              <nav aria-label={fr ? "Navigation principale" : "Main navigation"}>
+                <ul className="text-[clamp(44px,14vw,84px)] font-medium leading-[1.14] tracking-[-0.055em]">
+                  {NAV.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
+                        {t(item.label)}
+                        {isActive(item.href) && <span aria-hidden className="dot" />}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div>
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-x-3 gap-y-5 text-body leading-[1.7]">
+                  <p>
+                    <a href={`mailto:${CONTACT.email}`} className="whitespace-nowrap">
+                      {CONTACT.email}
+                    </a>
+                    <br />
+                    <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a>
+                  </p>
+                  <LangToggle />
+                </div>
+                <Pill href="/demarrer-un-projet/" tone="azure" className="w-full">
+                  {t(CTA_LABEL)}
+                </Pill>
               </div>
-            </nav>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   );
 }

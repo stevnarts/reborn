@@ -4,15 +4,12 @@ import "./globals.css";
 import { LangProvider } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Preloader from "@/components/Preloader";
 import ChatBot from "@/components/ChatBot";
 import SmoothScroll from "@/components/motion/SmoothScroll";
-import Cursor from "@/components/motion/Cursor";
-import { PageTransitionProvider } from "@/components/motion/PageTransition";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "800"],
   variable: "--font-poppins",
   display: "swap",
 });
@@ -41,32 +38,22 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const bootScript = `try{if(sessionStorage.getItem('rb-seen'))document.documentElement.classList.add('rb-seen');var l=localStorage.getItem('reborn-lang');if(l==='en')document.documentElement.lang='en';}catch(e){document.documentElement.classList.add('rb-seen')}setTimeout(function(){document.documentElement.classList.add('rb-ready')},2600);`;
+// Langue choisie lors d'une visite précédente, connue avant l'affichage
+const bootScript = `try{if(localStorage.getItem('reborn-lang')==='en')document.documentElement.lang='en'}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={poppins.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        <noscript>
-          <style>{`#rb-preloader{display:none!important}#rb-site{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
       </head>
       <body className="font-sans">
         <LangProvider>
-          <PageTransitionProvider>
-            <SmoothScroll />
-            <Preloader />
-            <div id="rb-site">
-              <Header />
-              <main id="page" className="relative z-10 rounded-b-[32px] bg-white shadow-[0_24px_60px_-30px_rgba(10,10,10,0.35)] md:rounded-b-[48px]">
-                {children}
-              </main>
-              <Footer />
-            </div>
-            <ChatBot />
-            <Cursor />
-          </PageTransitionProvider>
+          <SmoothScroll />
+          <Header />
+          <main id="page">{children}</main>
+          <Footer />
+          <ChatBot />
         </LangProvider>
       </body>
     </html>
