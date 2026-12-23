@@ -62,6 +62,7 @@ Certains contenus sont des **exemples** à remplacer par de vraies informations 
 - Projets fictifs (Orbe, Maison Ardoise, Lueur, Hôtel Céleste, Atelier Nomade, Kōen, Volta) et leurs résultats : `lib/projects.ts`
 - « Ils nous font confiance » : la section affiche les noms des projets, fictifs compris, tant que `CLIENT_LOGOS` est vide dans `lib/content.ts`
 - Téléphone, adresse et liens des réseaux sociaux : `CONTACT` dans `lib/content.ts`
+- Mentions légales et politique de confidentialité : annoncées dans le pied de page, pages à écrire
 - Fourchettes de prix et délais donnés par le bot : `lib/bot.ts`
 - FAQ et durées des étapes de la page Services (prix, délais, travail à l'international, suivi après livraison) : `SERVICES_PAGE` dans `lib/content.ts`
 

@@ -52,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SmoothScroll />
           <Header />
           <main id="page">{children}</main>
-          <Footer />
+          <Footer year={new Date().getFullYear()} />
           <ChatBot />
         </LangProvider>
       </body>

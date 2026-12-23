@@ -11,7 +11,7 @@ import { LightText, useCalm } from "./motion";
 import { Dot, Pill } from "./ui";
 
 /** Fin de toutes les pages : l'invitation à démarrer un projet, les liens utiles, puis le nom en grand. */
-export default function Footer() {
+export default function Footer({ year }: { year: number }) {
   const { t } = useLang();
   const pathname = usePathname() || "/";
   // La page de contact est déjà l'invitation : on ne la répète pas dessous
@@ -39,7 +39,7 @@ export default function Footer() {
             </FooterLink>
           ))}
         </Column>
-        <Column title={t(FOOTER.services)}>
+        <Column title={t(FOOTER.services)} className="max-md:row-span-2">
           {SERVICES.map((s) => (
             <FooterLink key={s.id} href={`/services/#${s.id}`}>
               {t(s.title)}
@@ -55,10 +55,12 @@ export default function Footer() {
             </li>
           ))}
         </Column>
-        <Column title={t(FOOTER.contact)}>
+        {/* Sur mobile, le contact passe en premier, sur toute la largeur */}
+        <Column title={t(FOOTER.contact)} className="max-md:order-first max-md:col-span-2">
           <li>
-            <a href={`mailto:${CONTACT.email}`} className={`${link} [overflow-wrap:anywhere]`}>
-              {CONTACT.email}
+            <a href={`mailto:${CONTACT.email}`} className={link}>
+              {mailbox}@<wbr />
+              <span className="whitespace-nowrap">{domain}</span>
             </a>
           </li>
           <li>
@@ -74,7 +76,7 @@ export default function Footer() {
 
       <div className="wrap flex flex-wrap gap-x-8 gap-y-2 pb-[max(24px,env(safe-area-inset-bottom))] pt-6 text-small text-white/60">
         <p>
-          © {new Date().getFullYear()} Reborn. {t(FOOTER.rights)}
+          © {year} Reborn. {t(FOOTER.rights)}
         </p>
         <p className="flex gap-6">
           <span>{t(FOOTER.legal)}</span>
@@ -85,11 +87,14 @@ export default function Footer() {
   );
 }
 
+// Sur une colonne étroite, l'adresse passe à la ligne après l'arobase, jamais au milieu du nom
+const [mailbox, domain] = CONTACT.email.split("@");
+
 const link = "inline-block py-1 transition-colors duration-300 hover:text-azure";
 
-function Column({ title, children }: { title: string; children: React.ReactNode }) {
+function Column({ title, className, children }: { title: string; className?: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className={className}>
       <h2 className="text-white/60">{title}</h2>
       <ul className="mt-3">{children}</ul>
     </div>
