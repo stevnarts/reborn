@@ -133,6 +133,7 @@ export function SafeImg({ src, alt, className = "", style, fallback, eager = fal
         alt={alt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
+        draggable={false}
         className={`absolute inset-0 h-full w-full object-cover text-transparent ${className}`}
         style={style}
         onError={(e) => {

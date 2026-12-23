@@ -60,7 +60,9 @@ const SurpriseDot = forwardRef<SurpriseHandle, { stage: RefObject<HTMLElement | 
         const o = origin();
         return { c, x: r.left - o.left + r.width * where - s / 2, y: r.top - o.top - s, top: r.top + window.scrollY };
       };
-      const follow = (top: number, d: number) => glideTo(Math.max(0, top - window.innerHeight * (small ? 0.34 : 0.3)), d);
+      // Au-dessus de la carte, il faut la place du point, de sa bulle et de l'en-tête, même sur un écran bas
+      const above = Math.max(s + 214, window.innerHeight * (small ? 0.34 : 0.3));
+      const follow = (top: number, d: number) => glideTo(Math.max(0, top - above), d);
 
       const end = spot(target, small ? 0.82 : 0.86);
       if (!end) return;
