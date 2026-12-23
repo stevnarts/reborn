@@ -1,109 +1,131 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { useRef } from "react";
 import { useLang } from "@/lib/i18n";
-import { SERVICES_PAGE, CTA_LABEL, HOME } from "@/lib/content";
-import { SERVICES } from "@/lib/services";
-import { PageHero, Pill, Reveal, SectionHeading } from "../ui";
-import ServiceIcon from "../ServiceIcon";
+import { CTA_LABEL, HOME, SERVICES_PAGE as S } from "@/lib/content";
+import { SERVICES, type Service } from "@/lib/services";
+import { Pill, Reveal } from "../ui";
+import { RevealText } from "../motion";
 import CtaBlock from "../CtaBlock";
-import ServicesWheel from "../ServicesWheel";
 import Faq from "../Faq";
+import LivingTitle, { type LivingDotHandle } from "../play/LivingTitle";
+import { BrandName, BrandProvider, useBrand } from "../services/brand";
+import BrowserDemo from "../services/BrowserDemo";
+import IdentityLab from "../services/IdentityLab";
+import MoodSlider from "../services/MoodSlider";
+import NameMachine from "../services/NameMachine";
+import Pit, { type PitHandle } from "../services/Pit";
+import PositionMap from "../services/PositionMap";
+import PostDemo from "../services/PostDemo";
+import SectorDeck from "../services/SectorDeck";
+import Staircase from "../services/Staircase";
+
+/** Un atelier par service, dans l'ordre de lib/services.ts. */
+const DEMOS = [PositionMap, IdentityLab, NameMachine, MoodSlider, BrowserDemo, PostDemo];
 
 export default function ServicesView() {
+  return (
+    <BrandProvider>
+      <Page />
+    </BrandProvider>
+  );
+}
+
+function Page() {
   const { t } = useLang();
+  const { typed } = useBrand();
+  const title = useRef<LivingDotHandle>(null);
+  const pit = useRef<PitHandle>(null);
+
+  // Le point du titre plonge dans le bac, un autre renaît à sa place
+  const dive = () => {
+    const el = title.current?.el();
+    if (!el) return;
+    pit.current?.drop(el.getBoundingClientRect());
+    title.current?.leave(650);
+  };
+
+  const named = typed.trim();
+  const cta = named ? { fr: S.ctaNamed.fr.replace("{name}", named), en: S.ctaNamed.en.replace("{name}", named) } : HOME.finalCta;
+
   return (
     <>
-      <PageHero title={t(SERVICES_PAGE.title)} sub={t(SERVICES_PAGE.subtitle)}>
-        <nav aria-label="Services" className="no-scrollbar -mx-5 mt-10 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:px-0">
-          {SERVICES.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-mist px-4 text-[14.5px] font-semibold text-ink transition hover:bg-azure hover:text-white active:scale-95">
-              <ServiceIcon name={s.icon} className="size-4" />
-              {t(s.title)}
-            </a>
-          ))}
-        </nav>
-      </PageHero>
-
-      <ServicesWheel />
-
-      <section className="container-rb space-y-6 pb-24 pt-10 md:space-y-8 md:pt-16">
-        {SERVICES.map((s, i) => (
-          <Reveal key={s.id}>
-            <article id={s.id} className="scroll-mt-28 overflow-hidden rounded-[28px] bg-mist p-7 md:p-12">
-              <div className="grid gap-10 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <div className="flex items-center gap-4">
-                    <span className="grid size-14 place-items-center rounded-2xl bg-white text-azure shadow-soft">
-                      <ServiceIcon name={s.icon} className="size-7" />
-                    </span>
-                    <span className="text-[14px] font-semibold text-muted">0{i + 1}</span>
-                  </div>
-                  <h2 className="mt-7 text-[clamp(32px,4vw,46px)] font-bold leading-[1.05] tracking-[-0.035em]">{t(s.title)}</h2>
-                  <p className="mt-4 text-[17px] leading-relaxed text-graphite">{t(s.description)}</p>
-                  <div className="mt-6">
-                    <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-muted">{t(SERVICES_PAGE.examples)}</p>
-                    <ul className="mt-3 flex flex-wrap gap-2">
-                      {s.examples.map((e, j) => (
-                        <li key={j} className="rounded-full bg-white px-3.5 py-1.5 text-[13.5px] font-medium text-graphite">
-                          {t(e)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-                <div className="grid gap-4 lg:col-span-7 md:grid-cols-2">
-                  <div className="rounded-[22px] bg-white p-6 shadow-soft">
-                    <h3 className="text-[17px] font-semibold">{t(SERVICES_PAGE.deliverables)}</h3>
-                    <ul className="mt-4 space-y-3">
-                      {s.deliverables.map((d, j) => (
-                        <li key={j} className="flex gap-3 text-[15px] leading-snug text-graphite">
-                          <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-azure/10 text-azure">
-                            <Check className="size-3" strokeWidth={3} />
-                          </span>
-                          {t(d)}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="flex flex-col rounded-[22px] bg-ink p-6 text-white">
-                    <h3 className="text-[17px] font-semibold">{t(SERVICES_PAGE.youGet)}</h3>
-                    <p className="mt-4 flex-1 text-[15.5px] leading-relaxed text-white/75">{t(s.outcome)}</p>
-                    <Pill href={`/demarrer-un-projet/?type=${s.id}`} variant="azure" className="mt-6 self-start" icon>
-                      {t(CTA_LABEL)}
-                    </Pill>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </Reveal>
-        ))}
-      </section>
-
-      <section className="container-rb py-16 md:py-24">
-        <SectionHeading title={t(SERVICES_PAGE.processTitle)} sub={t(SERVICES_PAGE.processSub)} />
-        <div role="list" className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {SERVICES_PAGE.process.map((step, i) => (
-            <Reveal key={i} delay={i * 0.07} className="relative rounded-[24px] bg-white p-7 shadow-soft ring-1 ring-black/[0.04]">
-              <div role="listitem">
-                <span className="text-[56px] font-extrabold leading-none tracking-[-0.05em] text-azure">0{i + 1}</span>
-                <h3 className="mt-6 text-[22px] font-semibold tracking-[-0.02em]">{t(step.title)}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(step.text)}</p>
-                <p className="mt-5 inline-flex rounded-full bg-mist px-3 py-1 text-[13px] font-medium text-graphite">{t(step.duration)}</p>
-              </div>
-            </Reveal>
-          ))}
+      <section className="container-rb pt-32 md:pt-44">
+        <LivingTitle
+          ref={title}
+          text={t(S.statement)}
+          hint={t(S.push)}
+          onDot={dive}
+          className="-ml-[0.04em] text-[clamp(42px,7.7vw,104px)] font-extrabold leading-[1] tracking-[-0.058em]"
+        />
+        <Reveal delay={0.3}>
+          <p className="mt-7 max-w-2xl text-[18px] leading-relaxed text-graphite md:mt-9 md:text-[21px]">{t(S.lead)}</p>
+        </Reveal>
+        <div className="mt-9 md:mt-12">
+          <Pit ref={pit} />
         </div>
       </section>
 
-      <Faq
-        title={SERVICES_PAGE.faqTitle}
-        sub={SERVICES_PAGE.faqSub}
-        items={SERVICES_PAGE.faq}
-        cta={{ label: { fr: "Nous écrire", en: "Write to us" }, href: "/demarrer-un-projet/" }}
-      />
+      <section className="container-rb pt-24 md:pt-40" aria-labelledby="ta-marque">
+        <div className="mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between md:gap-10">
+          <RevealText id="ta-marque" text={t(S.brandTitle)} className="max-w-2xl text-[clamp(32px,4.6vw,58px)] font-bold leading-[1.04] tracking-[-0.045em]" />
+          <p className="max-w-sm text-[17px] leading-relaxed text-muted md:pb-1.5 md:text-[18px]">{t(S.brandText)}</p>
+        </div>
+        <BrandName />
+      </section>
 
-      <CtaBlock title={HOME.finalCta} sub={HOME.finalCtaSub} />
+      <div className="container-rb space-y-24 pt-24 md:space-y-40 md:pt-40">
+        {SERVICES.map((s, i) => (
+          <Block key={s.id} s={s} i={i} />
+        ))}
+      </div>
+
+      <div className="pt-12 md:pt-20">
+        <Staircase />
+      </div>
+      <SectorDeck />
+      {/* Prix, délais et engagements à faire valider avant la mise en ligne */}
+      <Faq title={S.faqTitle} sub={S.faqSub} items={S.faq} cta={{ label: CTA_LABEL, href: "/demarrer-un-projet/" }} />
+      <CtaBlock title={cta} sub={HOME.finalCtaSub} />
     </>
+  );
+}
+
+function Block({ s, i }: { s: Service; i: number }) {
+  const { t } = useLang();
+  const Demo = DEMOS[i];
+  const flip = i % 2 === 1;
+  return (
+    <section id={s.id} aria-labelledby={`${s.id}-titre`} className="scroll-mt-24 md:scroll-mt-28">
+      <div className="grid gap-9 md:grid-cols-12 md:gap-8 lg:gap-14">
+        <div className={`md:col-span-5 ${flip ? "md:order-2" : ""}`}>
+          <div className="md:sticky md:top-28">
+            <h2 id={`${s.id}-titre`} className="text-[clamp(34px,4.6vw,60px)] font-extrabold leading-[0.98] tracking-[-0.05em]">
+              {t(s.title)}
+            </h2>
+            <p className="mt-5 text-[21px] font-semibold leading-snug tracking-[-0.02em] md:text-[25px]">{t(s.problem)}</p>
+            <p className="mt-4 text-[17px] leading-relaxed text-graphite">{t(s.description)}</p>
+            <h3 className="mt-8 text-[17px] font-semibold">{t(S.deliverables)}</h3>
+            <ul className="mt-3 space-y-2.5">
+              {s.deliverables.map((d, k) => (
+                <li key={k} className="flex gap-3 text-[16px] leading-snug text-graphite">
+                  <span aria-hidden className="mt-[0.45em] size-2 shrink-0 rounded-full bg-azure" />
+                  {t(d)}
+                </li>
+              ))}
+            </ul>
+            <Pill href={`/demarrer-un-projet/?type=${s.id}`} className="mt-8" icon>
+              {t(S.talk)}
+            </Pill>
+          </div>
+        </div>
+        <div className={`min-w-0 md:col-span-7 ${flip ? "md:order-1" : ""}`}>
+          <div className="rounded-[28px] bg-mist p-4 md:rounded-[36px] md:p-7">
+            <p className="px-1 pb-4 text-[16px] font-medium leading-snug text-graphite md:pb-5 md:text-[17px]">{t(s.play)}</p>
+            <Demo />
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

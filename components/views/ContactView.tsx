@@ -24,6 +24,11 @@ export default function ContactView() {
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("type");
     if (s && s in typeFromService) setForm((f) => ({ ...f, type: String(typeFromService[s]) }));
+    // Nom de marque saisi dans les ateliers de la page Services
+    try {
+      const brand = sessionStorage.getItem("rb-brand");
+      if (brand) setForm((f) => (f.company ? f : { ...f, company: brand }));
+    } catch {}
   }, []);
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {

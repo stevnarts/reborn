@@ -197,3 +197,8 @@ html.has-cursor [data-cursor],
 html.has-cursor [data-cursor] * {
   cursor: none;
 }
+
+/* Page Projets : pendant que le point choisit, les cartes laissent passer la souris */
+[data-playing] [data-work] {
+  pointer-events: none;
+}

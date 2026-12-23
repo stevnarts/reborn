@@ -59,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Preloader />
             <div id="rb-site">
               <Header />
-              <main id="contenu" className="relative z-10 rounded-b-[32px] bg-white shadow-[0_24px_60px_-30px_rgba(10,10,10,0.35)] md:rounded-b-[48px]">
+              <main id="page" className="relative z-10 rounded-b-[32px] bg-white shadow-[0_24px_60px_-30px_rgba(10,10,10,0.35)] md:rounded-b-[48px]">
                 {children}
               </main>
               <Footer />

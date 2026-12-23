@@ -92,16 +92,119 @@ export const HOME = {
   },
 };
 
-export const SERVICES_PAGE = {
-  title: { fr: "Nos services", en: "Our services" },
-  subtitle: {
-    fr: "Six expertises qui se répondent, pour construire une marque cohérente du premier mot à la dernière publication.",
-    en: "Six complementary areas of expertise to build a consistent brand, from the first word to the last post.",
+export const PROJECTS_PAGE = {
+  title: { fr: "Nos projets", en: "Our work" },
+  intro: {
+    fr: "Des clubs, des tables, des hôtels, des marques de mode. Cherche par métier ou par secteur, ou laisse le point choisir pour toi.",
+    en: "Clubs, restaurants, hotels, fashion labels. Search by craft or by sector, or let the dot choose for you.",
   },
-  deliverables: { fr: "Livrables", en: "Deliverables" },
-  examples: { fr: "Exemples", en: "Examples" },
-  youGet: { fr: "Ce que vous obtenez", en: "What you get" },
-  processTitle: { fr: "Notre process", en: "Our process" },
+  surprise: { fr: "Surprends-moi", en: "Surprise me" },
+  picked: { fr: "Celui-là !", en: "This one!" },
+  open: { fr: "Voir le projet", en: "View project" },
+  another: { fr: "Un autre", en: "Another one" },
+  filters: { fr: "Filtrer les projets", en: "Filter projects" },
+  craft: { fr: "Métier", en: "Craft" },
+  sector: { fr: "Secteur", en: "Sector" },
+  showAll: { fr: "Tout afficher", en: "Show all" },
+  one: { fr: "projet", en: "project" },
+  many: { fr: "projets", en: "projects" },
+  recentTitle: { fr: "Nos dernières renaissances", en: "Our latest rebirths" },
+  archiveTitle: { fr: "Et celles d'avant", en: "And the ones before" },
+  archiveSub: { fr: "Les projets des années passées, d'un coup d'œil.", en: "Projects from previous years, at a glance." },
+  onlyArchive: { fr: "Rien de récent dans cette case, mais les archives ont ce qu'il te faut.", en: "Nothing recent in this box, but the archive has what you need." },
+  seeArchive: { fr: "Voir les archives", en: "See the archive" },
+  nothing: { fr: "Cette case est encore libre. Et si c'était ton projet ?", en: "This box is still empty. What if it were your project?" },
+};
+
+export const SERVICES_PAGE = {
+  statement: { fr: "Six expertises pour faire renaître ta marque", en: "Six areas of expertise to bring your brand back to life" },
+  lead: {
+    fr: "Elles se répondent, du premier mot à la dernière publication. Attrape celle dont tu as besoin.",
+    en: "They build on each other, from the first word to the last post. Grab the one you need.",
+  },
+  shake: { fr: "Secouer", en: "Shake" },
+  /** Bulle du point dans le titre : il saute dans le bac */
+  push: { fr: "Pousse-moi", en: "Push me" },
+  brandTitle: { fr: "Et si on commençait par la tienne ?", en: "What if we started with yours?" },
+  brandText: {
+    fr: "Donne un nom à ta marque. Elle te suit d'un atelier à l'autre, jusqu'en bas de la page.",
+    en: "Give your brand a name. It follows you from one workshop to the next, all the way down the page.",
+  },
+  brandLabel: { fr: "Nom de ta marque", en: "Your brand's name" },
+  brandDefault: { fr: "Ta marque", en: "Your brand" },
+  talk: { fr: "En parler", en: "Let's talk" },
+  deliverables: { fr: "Ce que tu reçois", en: "What you get" },
+  /** Textes des six ateliers interactifs (components/services/) */
+  demos: {
+    map: {
+      left: { fr: "Classique", en: "Classic" },
+      right: { fr: "Audacieuse", en: "Bold" },
+      top: { fr: "Premium", en: "Premium" },
+      bottom: { fr: "Accessible", en: "Affordable" },
+      handle: { fr: "Position de ta marque. Utilise les flèches pour la déplacer.", en: "Your brand's position. Use the arrow keys to move it." },
+      crowd: { fr: "Ici, tout le monde se ressemble. Personne ne te remarque.", en: "Everyone looks the same here. No one notices you." },
+      boldPremium: { fr: "Audacieuse et premium : on se retourne sur ton passage.", en: "Bold and premium: heads turn when you walk by." },
+      boldOpen: { fr: "Audacieuse et accessible : la marque dont on parle à ses amis.", en: "Bold and affordable: the brand people tell their friends about." },
+      classicPremium: { fr: "Classique et premium : l'élégance qui ne se démode pas.", en: "Classic and premium: elegance that never goes out of style." },
+      classicOpen: { fr: "Classique et accessible : la valeur sûre du quartier.", en: "Classic and affordable: the neighbourhood's safe bet." },
+    },
+    identity: {
+      shuffle: { fr: "Mélanger", en: "Shuffle" },
+      label: { fr: "Symbole, carte de visite et affiche de {name}", en: "{name}'s symbol, business card and poster" },
+      poster: { fr: "Bientôt partout", en: "Soon everywhere" },
+      role: { fr: "Direction", en: "Management" },
+    },
+    naming: {
+      pull: { fr: "Lancer la machine", en: "Start the machine" },
+      keep: { fr: "Garder ce nom", en: "Keep this name" },
+      kept: { fr: "C'est le tien", en: "It's yours" },
+      result: { fr: "Nom trouvé : {name}", en: "Name found: {name}" },
+      note: { fr: "Pour de vrai, on vérifie aussi qu'il est libre.", en: "For real projects, we also check it's available." },
+    },
+    mood: {
+      label: { fr: "Ambiance de la photo", en: "Photo mood" },
+      alt: { fr: "Joueur du Racing Club Chambéry qui tend un ballon vers l'objectif", en: "Racing Club Chambéry player holding a ball out to the lens" },
+      moods: [
+        { name: { fr: "Brut", en: "Raw" }, line: { fr: "Sans filtre", en: "No filter" } },
+        { name: { fr: "Solaire", en: "Sunny" }, line: { fr: "Dimanche, quinze heures", en: "Sunday, three o'clock" } },
+        { name: { fr: "Nocturne", en: "Night" }, line: { fr: "Sous les projecteurs", en: "Under the floodlights" } },
+        { name: { fr: "Pop", en: "Pop" }, line: { fr: "Attrape !", en: "Catch!" } },
+      ],
+    },
+    browser: {
+      handle: { fr: "Largeur de l'écran", en: "Screen width" },
+      phone: { fr: "Mobile", en: "Mobile" },
+      tablet: { fr: "Tablette", en: "Tablet" },
+      desktop: { fr: "Ordinateur", en: "Desktop" },
+      menu: [
+        { fr: "Boutique", en: "Shop" },
+        { fr: "Histoire", en: "Story" },
+        { fr: "Contact", en: "Contact" },
+      ],
+      title: { fr: "{name} repart de plus belle", en: "{name} starts again, stronger" },
+      button: { fr: "Découvrir", en: "Discover" },
+    },
+    post: {
+      like: { fr: "J'aime", en: "Like" },
+      next: { fr: "Publication suivante", en: "Next post" },
+      likes: { fr: "{n} j'aime", en: "{n} likes" },
+      zero: { fr: "Sois la première personne à aimer", en: "Be the first to like this" },
+      hello: { fr: "Bonjour, nous c'est {name}", en: "Hello, we're {name}" },
+      soon: { fr: "On a changé. Et ça se voit", en: "We've changed. And it shows" },
+      captions: [
+        { fr: "Nouveau symbole, même énergie.", en: "New symbol, same energy." },
+        { fr: "On se présente ?", en: "Shall we introduce ourselves?" },
+        { fr: "La suite arrive très vite.", en: "More coming very soon." },
+      ],
+    },
+  },
+  sectorsTitle: { fr: "Nos terrains de jeu", en: "Our playgrounds" },
+  sectorsSub: { fr: "Fais glisser la carte pour découvrir le secteur suivant.", en: "Swipe the card to discover the next sector." },
+  sectorsLink: { fr: "Voir les projets", en: "See the projects" },
+  prev: { fr: "Secteur précédent", en: "Previous sector" },
+  next: { fr: "Secteur suivant", en: "Next sector" },
+  ctaNamed: { fr: "Prêt à faire renaître {name} ?", en: "Ready to bring {name} back to life?" },
+  processTitle: { fr: "Comment ça roule", en: "How we roll" },
   processSub: {
     fr: "Une méthode claire en quatre temps, pour avancer vite sans rien laisser au hasard.",
     en: "A clear four-step method, to move fast without leaving anything to chance.",
@@ -186,12 +289,17 @@ export const SERVICES_PAGE = {
 };
 
 export const AGENCY = {
-  title: { fr: "L'agence", en: "The agency" },
-  subtitle: {
-    fr: "Reborn est née d'une conviction simple : une marque n'est jamais figée. Elle peut toujours repartir, plus forte et plus juste.",
-    en: "Reborn was born from a simple belief: a brand is never set in stone. It can always start again, stronger and truer.",
+  statement: { fr: "Une marque n'est jamais figée. Elle peut toujours renaître", en: "A brand is never set in stone. It can always be reborn" },
+  lead: {
+    fr: "Cette conviction a donné son nom à Reborn. On aide les entreprises à repartir, plus fortes et plus justes.",
+    en: "That belief gave Reborn its name. We help companies start again, stronger and truer.",
   },
-  storyLabel: { fr: "Notre histoire", en: "Our story" },
+  /** Bulle du point et bouton qui font tomber puis renaître la phrase d'ouverture */
+  dare: { fr: "Chiche ?", en: "Dare you?" },
+  restart: { fr: "Repartir de zéro", en: "Start from scratch" },
+  portraits: { fr: "Media day du Racing Club Chambéry", en: "Racing Club Chambéry media day" },
+  portraitsLabel: { fr: "Portraits du media day", en: "Media day portraits" },
+  portraitsLink: { fr: "Voir le projet", en: "View project" },
   storyTitle: { fr: "Une agence pour celles et ceux qui veulent repartir", en: "An agency for those ready to start again" },
   story: [
     {
@@ -207,21 +315,40 @@ export const AGENCY = {
       en: "And because an agency is also built by its people, Reborn is committed to opening its doors to those who haven't always been given a chance in the creative industries.",
     },
   ],
+  /** Devise affichée en trois lignes sur la planche noire */
+  motto: [
+    { fr: "On écoute.", en: "We listen." },
+    { fr: "On ose.", en: "We dare." },
+    { fr: "On fait renaître.", en: "We revive." },
+  ],
+  mottoTitle: { fr: "Notre devise", en: "Our motto" },
+  mottoHint: { fr: "Dérange les phrases, on les remettra en place.", en: "Mess up the lines, we'll put them back in place." },
+  mottoYou: { fr: "Toi", en: "You" },
   valuesTitle: { fr: "Nos valeurs", en: "Our values" },
+  replay: { fr: "Rejouer la scène", en: "Replay the scene" },
+  /** Chaque valeur a son expression, mise en scène en points lumineux dans components/agency/scenes.ts (même ordre). */
   values: [
-    { title: { fr: "Audace", en: "Boldness" }, text: { fr: "On ose les idées qui font la différence, jamais celles qui font juste du bruit.", en: "We dare ideas that make a difference, never those that only make noise." } },
-    { title: { fr: "Clarté", en: "Clarity" }, text: { fr: "Un message simple vaut mieux qu'un discours brillant. On dit les choses, et on les rend lisibles.", en: "A simple message beats a brilliant speech. We say things plainly and make them readable." } },
-    { title: { fr: "Exigence", en: "High standards" }, text: { fr: "Chaque détail compte : un kerning, un mot, un délai. On livre ce qu'on promet.", en: "Every detail matters: a kerning, a word, a deadline. We deliver what we promise." } },
-    { title: { fr: "Créativité", en: "Creativity" }, text: { fr: "Notre métier, c'est d'inventer. Avec méthode, mais sans jamais tomber dans la formule.", en: "Inventing is our job. With method, but never falling into formulas." } },
+    { idiom: { fr: "Se jeter à l'eau", en: "Take the plunge" }, title: { fr: "Audace", en: "Boldness" }, text: { fr: "On ose les idées qui font la différence, jamais celles qui font juste du bruit.", en: "We dare ideas that make a difference, never those that only make noise." } },
+    { idiom: { fr: "Appeler un chat un chat", en: "Call a cat a cat" }, title: { fr: "Clarté", en: "Clarity" }, text: { fr: "Un message simple vaut mieux qu'un discours brillant. On dit les choses, et on les rend lisibles.", en: "A simple message beats a brilliant speech. We say things plainly and make them readable." } },
+    { idiom: { fr: "Chercher la petite bête", en: "Hunt the tiniest bug" }, title: { fr: "Exigence", en: "High standards" }, text: { fr: "Chaque détail compte : un kerning, un mot, un délai. On livre ce qu'on promet.", en: "Every detail matters: a kerning, a word, a deadline. We deliver what we promise." } },
+    { idiom: { fr: "Décrocher la lune", en: "Reach for the moon" }, title: { fr: "Créativité", en: "Creativity" }, text: { fr: "Notre métier, c'est d'inventer. Avec méthode, mais sans jamais tomber dans la formule.", en: "Inventing is our job. With method, but never falling into formulas." } },
   ],
   teamTitle: { fr: "L'équipe", en: "The team" },
   teamSub: { fr: "Des profils complémentaires, une même exigence.", en: "Complementary profiles, the same high standards." },
+  teamFlip: { fr: "Voir {name} en version point", en: "See {name} as a dot" },
   team: [
     { name: "Hugo Lefèvre", role: { fr: "Fondateur & directeur de création", en: "Founder & creative director" }, bio: { fr: "Il imagine des identités qui assument leur caractère, du sport à la mode, en passant par le luxe.", en: "He designs identities with character, from sport to fashion and luxury." }, photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&h=600&fit=crop&q=80" },
     { name: "Léa Martin", role: { fr: "Stratège de marque", en: "Brand strategist" }, bio: { fr: "Elle transforme les intuitions en positionnements clairs et en plateformes de marque solides.", en: "She turns intuitions into clear positioning and solid brand platforms." }, photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=600&fit=crop&q=80" },
     { name: "Yanis Diallo", role: { fr: "Designer digital", en: "Digital designer" }, bio: { fr: "Interfaces, sites et motion : il fait vivre les marques sur tous les écrans.", en: "Interfaces, websites and motion: he brings brands to life on every screen." }, photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&fit=crop&q=80" },
     { name: "Camille Roux", role: { fr: "Directrice artistique", en: "Art director" }, bio: { fr: "Photo, image, campagnes : elle donne à chaque marque un regard qui lui ressemble.", en: "Photography, imagery, campaigns: she gives each brand a look of its own." }, photo: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=600&h=600&fit=crop&q=80" },
   ],
+  /** Carte de l'équipe laissée libre, pour les créatifs qui n'ont pas encore eu leur chance */
+  you: {
+    name: { fr: "Et toi ?", en: "And you?" },
+    role: { fr: "La prochaine personne de l'équipe", en: "The next person on the team" },
+    text: { fr: "Tu crées, et on ne t'a pas encore donné ta chance ? Raconte-nous.", en: "You're a creative and no one has given you a chance yet? Tell us about it." },
+    cta: { fr: "Nous écrire", en: "Write to us" },
+  },
   whyTitle: { fr: "Pourquoi nous choisir ?", en: "Why choose us?" },
   why: [
     { title: { fr: "Des seniors à chaque étape", en: "Senior people at every step" }, text: { fr: "Ceux qui vous rencontrent sont ceux qui créent. Pas d'intermédiaire, pas de perte d'information.", en: "The people you meet are the people who create. No middlemen, nothing lost in translation." } },
@@ -229,6 +356,12 @@ export const AGENCY = {
     { title: { fr: "Un process transparent", en: "A transparent process" }, text: { fr: "Planning, budget et étapes sont fixés dès le départ. Vous savez toujours où on en est.", en: "Schedule, budget and milestones are set from day one. You always know where things stand." } },
     { title: { fr: "Des marques faites pour durer", en: "Brands built to last" }, text: { fr: "On livre des systèmes simples à déployer par vos équipes, longtemps après notre départ.", en: "We deliver systems your teams can roll out easily, long after we're gone." } },
   ],
+  fieldTitle: { fr: "Sur le terrain", en: "Out in the field" },
+  fieldText: {
+    fr: "Des affiches, des maillots, un shooting : fais glisser pour fouiller dans nos images.",
+    en: "Posters, jerseys, a photo shoot: drag to rummage through our images.",
+  },
+  wallTitle: { fr: "Les marques derrière nos projets", en: "The brands behind our projects" },
   cta: { fr: "Envie de travailler avec nous ?", en: "Want to work with us?" },
 };
 

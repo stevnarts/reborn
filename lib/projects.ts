@@ -11,6 +11,37 @@ export const CATEGORIES: { id: Category | "all"; label: L }[] = [
   { id: "naming", label: { fr: "Naming", en: "Naming" } },
 ];
 
+export type Sector = "sport" | "mode" | "table" | "hotel" | "tech";
+
+/** Secteurs : filtres de la page Projets et cartes « Nos terrains de jeu » de la page Services. */
+export const SECTORS: { id: Sector; label: L; line: L }[] = [
+  {
+    id: "sport",
+    label: { fr: "Sport", en: "Sport" },
+    line: { fr: "Des couleurs qu'on porte avec fierté, du maillot aux tribunes.", en: "Colours people wear with pride, from the jersey to the stands." },
+  },
+  {
+    id: "mode",
+    label: { fr: "Mode et beauté", en: "Fashion and beauty" },
+    line: { fr: "Un style qu'on reconnaît avant même de lire l'étiquette.", en: "A style you recognise before you even read the label." },
+  },
+  {
+    id: "table",
+    label: { fr: "Restauration et boissons", en: "Food and drinks" },
+    line: { fr: "Un nom qui donne faim, une carte qu'on garde en tête.", en: "A name that makes you hungry, a menu you remember." },
+  },
+  {
+    id: "hotel",
+    label: { fr: "Hôtellerie", en: "Hospitality" },
+    line: { fr: "L'envie de poser ses valises, dès la première image.", en: "The urge to drop your bags, from the very first image." },
+  },
+  {
+    id: "tech",
+    label: { fr: "Tech et mobilité", en: "Tech and mobility" },
+    line: { fr: "Des produits complexes qu'on comprend en un coup d'œil.", en: "Complex products you understand at a glance." },
+  },
+];
+
 export type GalleryItem =
   | { kind: "img"; src: string; alt: L; span?: "wide" | "tall" }
   | { kind: "wordmark"; span?: "wide" | "tall" }
@@ -41,6 +72,8 @@ export type Project = {
   category: Category;
   year: string;
   yearLabel?: L;
+  /** Secteur utilisé par les filtres de la page Projets et les cartes de la page Services */
+  sectorId: Sector;
   sector: L;
   tagline: L;
   highlight: L;
@@ -59,6 +92,8 @@ export type Project = {
   chapters?: Chapter[];
   note?: L;
   dark?: boolean;
+  /** Projet plus ancien : il passe de la grille aux archives de la page Projets */
+  archived?: boolean;
 };
 
 const u = (id: string, w = 1400) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -71,6 +106,7 @@ export const PROJECTS: Project[] = [
     category: "identity",
     year: "2026",
     yearLabel: { fr: "Projet d'études", en: "Student project" },
+    sectorId: "sport",
     sector: { fr: "Sport & caritatif", en: "Sport & charity" },
     tagline: {
       fr: "Une identité de compétition pour une course caritative de 24h en relais.",
@@ -147,6 +183,7 @@ export const PROJECTS: Project[] = [
     category: "art",
     year: "2026",
     yearLabel: { fr: "Saisons 25/26 et 26/27", en: "2025/26 & 2026/27 seasons" },
+    sectorId: "sport",
     sector: { fr: "Sport · Football amateur", en: "Sport · Grassroots football" },
     tagline: {
       fr: "Une identité à faire vivre chaque week-end : affiches de match, résultats et media day pour un club de Régional 2.",
@@ -350,6 +387,7 @@ export const PROJECTS: Project[] = [
     name: "Orbe",
     category: "identity",
     year: "2025",
+    sectorId: "tech",
     sector: { fr: "Startup tech · Fintech", en: "Tech startup · Fintech" },
     tagline: { fr: "Une néobanque pour les indépendants, enfin lisible.", en: "A neobank for freelancers, finally legible." },
     highlight: { fr: "+38 % d'inscriptions en 3 mois", en: "+38% sign-ups in 3 months" },
@@ -396,6 +434,8 @@ export const PROJECTS: Project[] = [
     name: "Maison Ardoise",
     category: "naming",
     year: "2024",
+    sectorId: "table",
+    archived: true,
     sector: { fr: "Restaurant · Bistronomie", en: "Restaurant · Bistronomy" },
     tagline: { fr: "Un nom et une identité pour une table de quartier exigeante.", en: "A name and identity for a demanding neighbourhood table." },
     highlight: { fr: "Complet 6 semaines après l'ouverture", en: "Fully booked 6 weeks after opening" },
@@ -442,6 +482,7 @@ export const PROJECTS: Project[] = [
     name: "Lueur",
     category: "strategy",
     year: "2025",
+    sectorId: "mode",
     sector: { fr: "Cosmétiques · Soin", en: "Cosmetics · Skincare" },
     tagline: { fr: "Repositionner une marque de soin clean sur le premium.", en: "Repositioning a clean skincare brand as premium." },
     highlight: { fr: "Référencée dans 40 points de vente premium", en: "Listed in 40 premium retailers" },
@@ -487,6 +528,7 @@ export const PROJECTS: Project[] = [
     name: "Hôtel Céleste",
     category: "digital",
     year: "2025",
+    sectorId: "hotel",
     sector: { fr: "Hôtellerie · Boutique-hôtel", en: "Hospitality · Boutique hotel" },
     tagline: { fr: "Un site qui donne envie de réserver en direct.", en: "A website that makes guests book direct." },
     highlight: { fr: "+45 % de réservations directes", en: "+45% direct bookings" },
@@ -533,6 +575,8 @@ export const PROJECTS: Project[] = [
     name: "Atelier Nomade",
     category: "strategy",
     year: "2023",
+    sectorId: "mode",
+    archived: true,
     sector: { fr: "Mode · Prêt-à-porter", en: "Fashion · Ready-to-wear" },
     tagline: { fr: "Une marque de mode responsable qui assume son style.", en: "A responsible fashion brand that owns its style." },
     highlight: { fr: "Lancement à l'international", en: "International launch" },
@@ -579,6 +623,8 @@ export const PROJECTS: Project[] = [
     name: "Kōen",
     category: "naming",
     year: "2024",
+    sectorId: "table",
+    archived: true,
     sector: { fr: "Boissons · Thé premium", en: "Beverages · Premium tea" },
     tagline: { fr: "Nommer une gamme de thés japonais pour l'Europe.", en: "Naming a Japanese tea range for Europe." },
     highlight: { fr: "Nom déposé dans 12 pays", en: "Name registered in 12 countries" },
@@ -624,6 +670,7 @@ export const PROJECTS: Project[] = [
     name: "Volta",
     category: "digital",
     year: "2025",
+    sectorId: "tech",
     sector: { fr: "Mobilité · Vélo électrique", en: "Mobility · E-bike" },
     tagline: { fr: "L'app et le site d'une marque de vélos électriques urbains.", en: "App and website for an urban e-bike brand." },
     highlight: { fr: "50 000 téléchargements", en: "50,000 downloads" },

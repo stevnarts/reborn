@@ -1,13 +1,13 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import type { Project } from "@/lib/projects";
 import { useLang } from "@/lib/i18n";
 import { SafeImg } from "./ui";
-import { Parallax } from "./motion";
+import { Parallax, useCalm } from "./motion";
 
-const wordmarkClass: Record<string, string> = {
+export const wordmarkClass: Record<string, string> = {
   lowercase: "lowercase font-bold tracking-[-0.05em]",
   serif: "font-medium tracking-[-0.01em] [font-family:Georgia,'Times_New_Roman',serif] italic",
   light: "font-light tracking-[0.18em] uppercase",
@@ -67,7 +67,7 @@ export function ProjectCover({ p, eager = false, className = "" }: { p: Project;
  * par un cercle qui s'ouvre depuis le point d'entrée de la souris.
  */
 export function ProjectMedia({ p, eager = false, parallax = 5 }: { p: Project; eager?: boolean; parallax?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const [s, setS] = useState({ on: false, x: 50, y: 50 });
   const pos = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();

@@ -1,21 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, useVelocity } from "motion/react";
 import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useLang } from "@/lib/i18n";
 import type { Project } from "@/lib/projects";
-import { categoryLabel } from "./ProjectCard";
-import { ProjectCover } from "./ProjectVisuals";
+import { useCalm } from "../motion";
+import { ProjectCover } from "../ProjectVisuals";
+import { DottedName, tagsOf } from "./WorkGrid";
 
 /**
- * Index des projets en liste : au survol d'une ligne, un aperçu flotte et suit la souris,
+ * Archives en liste : au survol d'une ligne, un aperçu flotte et suit la souris,
  * en s'inclinant selon la vitesse du geste. Les visuels défilent comme une bobine d'une ligne à l'autre.
  */
-export default function ProjectList({ projects }: { projects: Project[] }) {
+export default function ArchiveList({ projects }: { projects: Project[] }) {
   const { t } = useLang();
-  const reduce = useReducedMotion();
+  const reduce = useCalm();
   const box = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<number | null>(null);
   const x = useMotionValue(0);
@@ -49,24 +50,28 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
               href={`/projets/${p.slug}/`}
               data-cursor="view"
               onPointerEnter={() => setActive(i)}
-              className="group flex items-center gap-4 py-5 transition-opacity duration-300 md:gap-8 md:py-7 md:group-hover/list:opacity-35 md:hover:!opacity-100"
+              className="group flex items-center gap-4 py-5 transition-opacity duration-300 md:gap-8 md:py-8 md:group-hover/list:opacity-35 md:hover:!opacity-100"
             >
-              <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-mist md:hidden">
+              <span className="relative size-20 shrink-0 overflow-hidden rounded-[20px] bg-mist md:hidden">
                 <ProjectCover p={p} />
               </span>
-              <span className="hidden w-10 text-[14px] font-semibold tabular-nums text-muted md:block">{String(i + 1).padStart(2, "0")}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[26px] font-bold tracking-[-0.03em] transition-transform duration-500 ease-[var(--ease-ios)] md:text-[clamp(36px,5vw,64px)] md:leading-[1.05] md:group-hover:translate-x-4">
-                  {p.name}
+                <span className="block text-[24px] font-bold leading-[1.1] tracking-[-0.03em] transition-transform duration-500 ease-[var(--ease-ios)] md:text-[clamp(36px,4.8vw,60px)] md:leading-[1.05] md:group-hover:translate-x-4">
+                  <DottedName p={p} />
                 </span>
-                <span className="mt-0.5 block text-[14px] text-muted md:hidden">
-                  {t(categoryLabel(p))} · {p.yearLabel ? t(p.yearLabel) : p.year}
+                <span className="mt-1 block text-[15px] leading-snug text-muted md:mt-2 md:text-[17px] md:transition-transform md:duration-500 md:ease-[var(--ease-ios)] md:group-hover:translate-x-4">
+                  {t(p.tagline)}
                 </span>
               </span>
-              <span className="hidden w-44 text-[15px] text-muted md:block">{t(categoryLabel(p))}</span>
-              <span className="hidden w-28 text-right text-[15px] tabular-nums text-muted md:block">{p.yearLabel ? t(p.yearLabel) : p.year}</span>
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mist text-ink transition-all duration-500 group-hover:rotate-45 group-hover:bg-azure group-hover:text-white">
-                <ArrowUpRight className="size-5" strokeWidth={1.8} />
+              <span className="hidden max-w-[260px] flex-wrap justify-end gap-1.5 lg:flex">
+                {tagsOf(p).map((tag) => (
+                  <span key={tag.fr} className="rounded-full px-3 py-1 text-[13.5px] font-medium text-graphite ring-1 ring-inset ring-black/[0.12]">
+                    {t(tag)}
+                  </span>
+                ))}
+              </span>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-mist text-ink transition-[background-color,rotate] duration-500 group-hover:rotate-45 group-hover:bg-azure md:size-12">
+                <ArrowUpRight aria-hidden className="size-5" strokeWidth={1.8} />
               </span>
             </Link>
           </motion.li>

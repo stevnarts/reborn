@@ -113,6 +113,14 @@ export function PageHero({ eyebrow, title, sub, children }: { eyebrow?: string; 
   );
 }
 
+/** Masque une image déjà en échec avant que React ne prenne la main (dans ce cas, onError ne se déclenche plus). */
+const hideIfBroken = (el: HTMLImageElement | null) => {
+  if (!el?.complete || el.naturalWidth > 0 || !el.src) return;
+  const probe = new Image();
+  probe.onerror = () => (el.style.display = "none");
+  probe.src = el.src;
+};
+
 /** Image avec repli élégant si la source distante ne charge pas. */
 export function SafeImg({ src, alt, className = "", style, fallback, eager = false }: { src: string; alt: string; className?: string; style?: React.CSSProperties; fallback?: React.ReactNode; eager?: boolean }) {
   return (
@@ -120,11 +128,12 @@ export function SafeImg({ src, alt, className = "", style, fallback, eager = fal
       {fallback && <span className="absolute inset-0 block">{fallback}</span>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={hideIfBroken}
         src={src}
         alt={alt}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className={`absolute inset-0 h-full w-full object-cover ${className}`}
+        className={`absolute inset-0 h-full w-full object-cover text-transparent ${className}`}
         style={style}
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).style.display = "none";

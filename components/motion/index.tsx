@@ -11,9 +11,21 @@ import {
   useVelocity,
   type MotionValue,
 } from "motion/react";
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+const never = () => () => {};
+
+/**
+ * Vrai si le visiteur préfère moins de mouvement, mais seulement une fois la page prise en main par React :
+ * à utiliser quand le HTML lui-même change, pour qu'il reste identique à celui du serveur au premier rendu.
+ */
+export function useCalm() {
+  const reduce = useReducedMotion();
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  return ready && !!reduce;
+}
 
 /**
  * Titre révélé mot par mot : chaque mot remonte depuis un masque, en cascade.

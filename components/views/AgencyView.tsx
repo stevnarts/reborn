@@ -1,105 +1,88 @@
 "use client";
 
-import { Flame, Eye, Gem, Sparkles, Users, Target, ListChecks, Infinity as InfinityIcon } from "lucide-react";
+import { animate } from "motion/react";
+import { useCallback, useRef } from "react";
+import { ArrowUpRight, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { AGENCY } from "@/lib/content";
-import { PageHero, Reveal, SectionHeading, Eyebrow, SafeImg } from "../ui";
+import { Pill, Reveal } from "../ui";
+import { RevealText, RollText } from "../motion";
 import CtaBlock from "../CtaBlock";
-import { ScrollScale } from "../motion";
-
-const valueIcons = [Flame, Eye, Gem, Sparkles];
-const whyIcons = [Users, Target, ListChecks, InfinityIcon];
+import { glideTo } from "../play/hop";
+import FallingStatement, { type StatementHandle } from "../agency/FallingStatement";
+import MottoBoard from "../agency/MottoBoard";
+import NameWall from "../agency/NameWall";
+import PhotoStrip from "../agency/PhotoStrip";
+import Portraits from "../agency/Portraits";
+import Team from "../agency/Team";
+import Values from "../agency/Values";
+import WhyList from "../agency/WhyList";
 
 export default function AgencyView() {
   const { t } = useLang();
+  const statement = useRef<StatementHandle>(null);
+  const floor = useRef<HTMLDivElement>(null);
+
+  // Le choc du point fait trembler les portraits, qui servent de sol aux lettres
+  const shake = useCallback(() => {
+    if (!floor.current) return;
+    [...floor.current.children].forEach((el, i) => animate(el, { y: [0, 14, -5, 0] }, { duration: 0.6, delay: i * 0.03, ease: "easeOut" }));
+  }, []);
+
+  const restart = () => {
+    const far = window.scrollY > 120;
+    if (far) glideTo(0, 0.9);
+    window.setTimeout(() => statement.current?.restart(), far ? 850 : 0);
+  };
+
   return (
     <>
-      <PageHero title={t(AGENCY.title)} sub={t(AGENCY.subtitle)} />
-
-      <section className="container-rb grid gap-10 pb-24 md:grid-cols-12 md:gap-16 md:pb-36">
-        <Reveal className="md:col-span-5">
-          <Eyebrow>{t(AGENCY.storyLabel)}</Eyebrow>
-          <h2 className="text-[clamp(32px,4.4vw,52px)] font-bold leading-[1.05] tracking-[-0.035em]">{t(AGENCY.storyTitle)}</h2>
+      <section className="container-rb pt-32 md:pt-44">
+        <FallingStatement
+          ref={statement}
+          text={t(AGENCY.statement)}
+          hint={t(AGENCY.dare)}
+          floor={floor}
+          onImpact={shake}
+          className="-ml-[0.04em] text-[clamp(42px,7.7vw,104px)] font-extrabold leading-[1] tracking-[-0.058em]"
+        />
+        <div className="mt-10 md:mt-14">
+          <Portraits ref={floor} label={t(AGENCY.portraitsLabel)} />
+        </div>
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-muted">
+          {t(AGENCY.portraits)}
+          <Link href="/projets/racing-club-chambery/" className="group inline-flex items-center gap-1 font-semibold text-ink">
+            <RollText text={t(AGENCY.portraitsLink)} />
+            <ArrowUpRight aria-hidden className="size-4 transition-transform duration-500 group-hover:rotate-45" strokeWidth={2.2} />
+          </Link>
+        </p>
+        <Reveal className="mt-12 flex flex-col items-start gap-7 md:mt-20 md:flex-row md:items-end md:justify-between md:gap-12">
+          <p className="max-w-2xl text-[21px] font-medium leading-[1.45] tracking-[-0.015em] md:text-[28px]">{t(AGENCY.lead)}</p>
+          <Pill onClick={restart} size="lg" className="shrink-0">
+            <RotateCcw aria-hidden className="size-[18px]" strokeWidth={2} />
+            {t(AGENCY.restart)}
+          </Pill>
         </Reveal>
-        <div className="space-y-5 md:col-span-7">
+      </section>
+
+      <section className="container-rb grid gap-8 pt-24 md:grid-cols-12 md:gap-10 md:pt-40">
+        <RevealText text={t(AGENCY.storyTitle)} className="text-[clamp(32px,4.6vw,58px)] font-bold leading-[1.04] tracking-[-0.045em] md:col-span-6" />
+        <div className="space-y-5 md:col-span-6 md:pt-2 lg:col-span-5 lg:col-start-8">
           {AGENCY.story.map((para, i) => (
-            <Reveal key={i} delay={i * 0.06}>
-              <p className="text-[18px] leading-relaxed text-graphite">{t(para)}</p>
-            </Reveal>
+            <p key={i} className="text-[17px] leading-relaxed text-graphite md:text-[18px]">
+              {t(para)}
+            </p>
           ))}
         </div>
       </section>
 
-      <section className="bg-mist py-24 md:py-36">
-        <div className="container-rb">
-          <SectionHeading title={t(AGENCY.valuesTitle)} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {AGENCY.values.map((v, i) => {
-              const Icon = valueIcons[i];
-              return (
-                <Reveal key={i} delay={i * 0.06} className="rounded-[24px] bg-white p-7 shadow-soft">
-                  <span className="grid size-12 place-items-center rounded-2xl bg-azure/10 text-azure">
-                    <Icon className="size-6" strokeWidth={1.5} />
-                  </span>
-                  <h3 className="mt-7 text-[26px] font-bold tracking-[-0.03em]">{t(v.title)}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(v.text)}</p>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="container-rb py-24 md:py-36">
-        <SectionHeading title={t(AGENCY.teamTitle)} sub={t(AGENCY.teamSub)} />
-        <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {AGENCY.team.map((m, i) => (
-            <Reveal key={m.name} delay={i * 0.06}>
-              <ScrollScale className="aspect-square bg-mist" from={0.88} radius={[56, 28]} innerZoom={1.15}>
-                <SafeImg
-                  src={m.photo}
-                  alt={m.name}
-                  className="grayscale-[20%] transition duration-700 hover:scale-[1.03] hover:grayscale-0"
-                  fallback={
-                    <span className="grid h-full w-full place-items-center bg-gradient-to-br from-azure/20 to-mist text-[56px] font-extrabold tracking-[-0.05em] text-azure">
-                      {m.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
-                    </span>
-                  }
-                />
-              </ScrollScale>
-              <h3 className="mt-5 text-[21px] font-bold tracking-[-0.02em]">{m.name}</h3>
-              <p className="text-[15px] font-semibold text-azure">{t(m.role)}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{t(m.bio)}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-mist py-24 md:py-36">
-        <div className="container-rb">
-          <SectionHeading title={t(AGENCY.whyTitle)} />
-          <div className="grid gap-4 md:grid-cols-2">
-            {AGENCY.why.map((w, i) => {
-              const Icon = whyIcons[i];
-              return (
-                <Reveal key={i} delay={i * 0.06} className="flex gap-5 rounded-[24px] bg-white p-7 shadow-soft md:p-9">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-ink text-white">
-                    <Icon className="size-5" strokeWidth={1.6} />
-                  </span>
-                  <div>
-                    <h3 className="text-[20px] font-semibold tracking-[-0.02em]">{t(w.title)}</h3>
-                    <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{t(w.text)}</p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
+      <Team />
+      <MottoBoard />
+      <Values />
+      <WhyList />
+      <PhotoStrip />
+      <NameWall />
       <CtaBlock title={AGENCY.cta} />
     </>
   );

@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 
-type Mode = null | "link" | "view" | "drag" | "reveal";
+type Mode = null | "link" | "view" | "drag" | "reveal" | "none";
 
 const LABELS = {
   view: { fr: "Voir", en: "View" },
@@ -80,9 +80,10 @@ export default function Cursor() {
   if (!enabled) return null;
 
   // En mode « reveal », le cercle de révélation sert lui-même de curseur : on ne garde que le point.
+  // En mode « none », la zone dessine son propre curseur : on s'efface complètement.
   const label = mode === "view" || mode === "drag" ? t(LABELS[mode]) : "";
   const big = !!label;
-  const hidden = mode === "reveal";
+  const hidden = mode === "reveal" || mode === "none";
   const size = big ? 92 : mode === "link" ? 54 : 34;
 
   return (
@@ -121,7 +122,7 @@ export default function Cursor() {
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 z-[131] -ml-[3px] -mt-[3px] size-1.5 rounded-full bg-azure"
         style={{ x, y }}
-        animate={{ opacity: visible && !big ? 1 : 0 }}
+        animate={{ opacity: visible && !big && mode !== "none" ? 1 : 0 }}
         transition={{ duration: 0.15 }}
       />
     </>

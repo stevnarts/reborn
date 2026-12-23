@@ -7,7 +7,10 @@ export type L = { fr: string; en: string };
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (l: L) => string };
 
-const LangContext = createContext<Ctx>({ lang: "fr", setLang: () => {}, t: (l) => l.fr });
+/** Espaces insécables du français : « : ; ? ! » ne passent jamais seuls à la ligne. */
+const french = (s: string) => s.replace(/ (?=[:;?!»€%])/g, "\u00a0").replace(/« /g, "«\u00a0");
+
+const LangContext = createContext<Ctx>({ lang: "fr", setLang: () => {}, t: (l) => french(l.fr) });
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("fr");
@@ -30,7 +33,7 @@ export function LangProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
-  const t = useCallback((l: L) => l[lang], [lang]);
+  const t = useCallback((l: L) => (lang === "fr" ? french(l.fr) : l.en), [lang]);
 
   return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>;
 }
