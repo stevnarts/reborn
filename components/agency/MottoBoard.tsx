@@ -67,8 +67,8 @@ export default function MottoBoard() {
     const l = lines.current[i];
     const r = l.el!.getBoundingClientRect();
     const left = r.left - b.left;
-    // L'étiquette « Reborn » tient dans la planche, même une fois la phrase revenue à droite
-    const along = Math.min(r.width * 0.72, b.width - 104 - (left - l.x.get()));
+    // L'étiquette « Reborn » tient dans la planche, avant comme après le rangement
+    const along = Math.min(r.width * 0.72, b.width - 124 - Math.max(left, left - l.x.get()));
     return { x: left + along, y: r.top - b.top + r.height * 0.62 };
   };
   const rest = () => {
