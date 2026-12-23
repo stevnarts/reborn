@@ -91,6 +91,7 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={`group relative rounded-full px-4 py-2 text-[15px] font-semibold transition-colors duration-300 ${
                   isActive(item.href) ? (dark ? "text-white" : "text-ink") : dark ? "text-white/60 hover:text-white" : "text-muted hover:text-ink"
                 }`}
@@ -148,6 +149,7 @@ export default function Header() {
                   <motion.li key={item.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, type: "spring", stiffness: 260, damping: 24 }}>
                     <Link
                       href={item.href}
+                      aria-current={isActive(item.href) ? "page" : undefined}
                       className={`flex items-center justify-between rounded-2xl px-4 py-3.5 text-[32px] font-bold tracking-[-0.03em] transition active:bg-mist ${isActive(item.href) ? "text-azure" : "text-ink"}`}
                     >
                       {t(item.label)}
